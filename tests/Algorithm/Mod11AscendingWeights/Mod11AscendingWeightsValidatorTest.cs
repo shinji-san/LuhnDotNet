@@ -1,5 +1,6 @@
 namespace LuhnDotNetTest.Algorithm.Mod11AscendingWeights;
 
+using LuhnDotNet;
 using LuhnDotNet.Algorithm.Mod11AscendingWeights;
 using LuhnDotNet.Extensions;
 using System;
@@ -101,6 +102,133 @@ public class Mod11AscendingWeightsValidatorTest
             Assert.Equal(isValid, number.RemoveSeparators().IsValidMod11Number());
 #if NET8_0_OR_GREATER
             Assert.Equal(isValid, number.AsSpan().RemoveSeparators().IsValidMod11Number());
+#endif
+    }
+
+    [Theory(DisplayName = "Throws for a Mod11 number that is null, empty or white space")]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData("   ")]
+    [InlineData("\t\r\n")]
+    public void IsValidMod11Number_NullOrBlank_ThrowsInvalidCharacterException(string number)
+    {
+        Assert.Throws<InvalidCharacterException>(() => number.IsValidMod11Number());
+#if NET8_0_OR_GREATER
+        Assert.Throws<InvalidCharacterException>(() => number.AsSpan().IsValidMod11Number());
+#endif
+    }
+
+    [Theory(DisplayName = "Throws for a Mod11 number without a digit in front of the check digit")]
+    [InlineData("0")]
+    [InlineData("5")]
+    [InlineData("X")]
+    [InlineData("A")]
+    [InlineData(" 0 ")]
+    public void IsValidMod11Number_SingleCharacter_ThrowsInvalidCharacterException(string number)
+    {
+        Assert.Throws<InvalidCharacterException>(() => number.IsValidMod11Number());
+#if NET8_0_OR_GREATER
+        Assert.Throws<InvalidCharacterException>(() => number.AsSpan().IsValidMod11Number());
+#endif
+    }
+
+    [Theory(DisplayName = "Validates Mod11 numbers of the minimum length")]
+    [InlineData("00", true)]
+    [InlineData("11", true)]
+    [InlineData("99", true)]
+    [InlineData("01", false)]
+    [InlineData("10", false)]
+    [InlineData("1X", false)]
+    [InlineData(" 11 ", true)]
+    public void IsValidMod11Number_MinimumLength_ReturnsExpectedResult(string number, bool isValid)
+    {
+        Assert.Equal(isValid, number.IsValidMod11Number());
+#if NET8_0_OR_GREATER
+        Assert.Equal(isValid, number.AsSpan().IsValidMod11Number());
+#endif
+    }
+
+    [Theory(DisplayName = "Throws for a Mod11 number with invalid characters")]
+    [InlineData("08044A957X")]
+    [InlineData("0804 42957X")]
+    [InlineData("08044295-7")]
+    [InlineData("X804429570")]
+    [InlineData("080442957x")]
+    [InlineData("080442957A")]
+    [InlineData("080442957-")]
+    public void IsValidMod11Number_InvalidCharacter_ThrowsInvalidCharacterException(string number)
+    {
+        Assert.Throws<InvalidCharacterException>(() => number.IsValidMod11Number());
+#if NET8_0_OR_GREATER
+        Assert.Throws<InvalidCharacterException>(() => number.AsSpan().IsValidMod11Number());
+#endif
+    }
+
+    [Theory(DisplayName = "Returns false for a wrong separate Mod11 check digit")]
+    [InlineData("030640615", '3')]
+    [InlineData("030640615", 'X')]
+    [InlineData("097522980", '0')]
+    public void IsValidMod11CheckDigit_ReturnsFalseForWrongCheckDigit(string number, char checkDigit)
+    {
+        Assert.False(checkDigit.IsValidMod11CheckDigit(number));
+#if NET8_0_OR_GREATER
+        Assert.False(checkDigit.IsValidMod11CheckDigit(number.AsSpan()));
+#endif
+    }
+
+    [Theory(DisplayName = "Ignores white space around the number of a separate Mod11 check digit")]
+    [InlineData(" 097522980", 'X', true)]
+    [InlineData("097522980 ", 'X', true)]
+    [InlineData(" 097522980 ", 'X', true)]
+    [InlineData("\t030640615\r\n", '2', true)]
+    [InlineData(" 030640615 ", '3', false)]
+    public void IsValidMod11CheckDigit_WhiteSpaceAroundNumber_ReturnsExpectedResult(string number, char checkDigit, bool isValid)
+    {
+        Assert.Equal(isValid, checkDigit.IsValidMod11CheckDigit(number));
+#if NET8_0_OR_GREATER
+        Assert.Equal(isValid, checkDigit.IsValidMod11CheckDigit(number.AsSpan()));
+#endif
+    }
+
+    [Theory(DisplayName = "Throws for a separate Mod11 check digit without a number")]
+    [InlineData(null, '0')]
+    [InlineData(null, '2')]
+    [InlineData("", '0')]
+    [InlineData("", 'X')]
+    [InlineData("   ", '2')]
+    public void IsValidMod11CheckDigit_NullOrBlankNumber_ThrowsInvalidCharacterException(string number, char checkDigit)
+    {
+        Assert.Throws<InvalidCharacterException>(() => checkDigit.IsValidMod11CheckDigit(number));
+#if NET8_0_OR_GREATER
+        Assert.Throws<InvalidCharacterException>(() => checkDigit.IsValidMod11CheckDigit(number.AsSpan()));
+#endif
+    }
+
+    [Theory(DisplayName = "Throws for a separate Mod11 check digit that is neither a digit nor 'X'")]
+    [InlineData('x')]
+    [InlineData('A')]
+    [InlineData(' ')]
+    [InlineData('-')]
+    public void IsValidMod11CheckDigit_InvalidCheckDigit_ThrowsInvalidCharacterException(char checkDigit)
+    {
+        var exception = Assert.Throws<InvalidCharacterException>(() => checkDigit.IsValidMod11CheckDigit("097522980"));
+        Assert.Equal(nameof(checkDigit), exception.ParamName);
+#if NET8_0_OR_GREATER
+        exception = Assert.Throws<InvalidCharacterException>(() => checkDigit.IsValidMod11CheckDigit("097522980".AsSpan()));
+        Assert.Equal(nameof(checkDigit), exception.ParamName);
+#endif
+    }
+
+    [Theory(DisplayName = "Throws for a separate Mod11 check digit and a number with invalid characters")]
+    [InlineData("09752A980", 'X')]
+    [InlineData("0975 2980", 'X')]
+    [InlineData("09752298X", '0')]
+    public void IsValidMod11CheckDigit_InvalidCharacterInNumber_ThrowsInvalidCharacterException(string number, char checkDigit)
+    {
+        Assert.Throws<InvalidCharacterException>(() => checkDigit.IsValidMod11CheckDigit(number));
+#if NET8_0_OR_GREATER
+        Assert.Throws<InvalidCharacterException>(() => checkDigit.IsValidMod11CheckDigit(number.AsSpan()));
 #endif
     }
 }

@@ -32,6 +32,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   characters, and the Damm API threw an `IndexOutOfRangeException`. All methods now throw an
   `InvalidCharacterException` on every target framework.
 - `CharExtensions.ThrowIfNotDigit` now throws for digits outside the ASCII range, as its documentation states.
+- `IsValidMod11Number` threw an `ArgumentOutOfRangeException` for empty or white-space input and, on
+  `netstandard2.0`, `netstandard2.1` and .NET Framework, a `NullReferenceException` for `null`. It now throws an
+  `InvalidCharacterException`, like the Luhn and Damm validators.
+- `IsValidMod11Number` and `IsValidMod11CheckDigit` now require at least one digit in front of the check digit on
+  every target framework and throw an `InvalidCharacterException` otherwise. On `netstandard2.0`, `netstandard2.1`
+  and .NET Framework a single character was accepted: `"0".IsValidMod11Number()` and
+  `'0'.IsValidMod11CheckDigit(null)` returned `true`.
+- `IsValidMod11CheckDigit` now ignores white space around the number, like `IsValidLuhnCheckDigit` and
+  `IsValidDammCheckDigit`. Trailing white space used to cause an `InvalidCharacterException`.
 
 ## [2.0.1] - 2025-06-22
 
