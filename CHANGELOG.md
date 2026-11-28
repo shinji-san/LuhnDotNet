@@ -39,6 +39,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   every target framework and throw an `InvalidCharacterException` otherwise. On `netstandard2.0`, `netstandard2.1`
   and .NET Framework a single character was accepted: `"0".IsValidMod11Number()` and
   `'0'.IsValidMod11CheckDigit(null)` returned `true`.
+- `IsValidMod11CheckDigit` now ignores white space around the number, like `IsValidLuhnCheckDigit` and
+  `IsValidDammCheckDigit`. Trailing white space used to cause an `InvalidCharacterException`.
 
 ## [2.0.1] - 2025-06-22
 

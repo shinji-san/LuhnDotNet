@@ -177,6 +177,20 @@ public class Mod11AscendingWeightsValidatorTest
 #endif
     }
 
+    [Theory(DisplayName = "Ignores white space around the number of a separate Mod11 check digit")]
+    [InlineData(" 097522980", 'X', true)]
+    [InlineData("097522980 ", 'X', true)]
+    [InlineData(" 097522980 ", 'X', true)]
+    [InlineData("\t030640615\r\n", '2', true)]
+    [InlineData(" 030640615 ", '3', false)]
+    public void IsValidMod11CheckDigit_WhiteSpaceAroundNumber_ReturnsExpectedResult(string number, char checkDigit, bool isValid)
+    {
+        Assert.Equal(isValid, checkDigit.IsValidMod11CheckDigit(number));
+#if NET8_0_OR_GREATER
+        Assert.Equal(isValid, checkDigit.IsValidMod11CheckDigit(number.AsSpan()));
+#endif
+    }
+
     [Theory(DisplayName = "Throws for a separate Mod11 check digit without a number")]
     [InlineData(null, '0')]
     [InlineData(null, '2')]

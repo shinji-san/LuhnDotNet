@@ -123,6 +123,7 @@ public static class Mod11AscendingWeightsValidator
     /// <param name="checkDigit">The character representing the check digit to validate.</param>
     /// <param name="number">
     /// The sequence of numeric characters (excluding the check digit) that the check digit will be validated against.
+    /// Leading and trailing white-space characters are ignored.
     /// </param>
     /// <returns>
     /// <see langword="true" /> if the provided check digit is valid for the given sequence of numeric characters according to the Mod-11 algorithm;
@@ -139,7 +140,8 @@ public static class Mod11AscendingWeightsValidator
             throw new InvalidCharacterException($"The check {checkDigit} digit must be a digit (0-9) or 'X'.", nameof(checkDigit));
         }
 
-        return number.CreateNumberWithCheckDigitAndValidate(
+        var trimmedNumber = number.ValidateAndTrimNumber();
+        return trimmedNumber.CreateNumberWithCheckDigitAndValidate(
             checkDigit,
             n => n.IsValidMod11Number());
     }
@@ -151,6 +153,7 @@ public static class Mod11AscendingWeightsValidator
     /// <param name="checkDigit">The check digit to validate.</param>
     /// <param name="number">
     /// The sequence of numeric characters (excluding the check digit) that the check digit will be validated against.
+    /// Leading and trailing white-space characters are ignored.
     /// </param>
     /// <returns>
     /// <see langword="true" /> if the provided check digit is valid for the given sequence of numeric characters according to the Mod-11 algorithm;
@@ -171,7 +174,7 @@ public static class Mod11AscendingWeightsValidator
             throw new InvalidCharacterException($"The check {checkDigit} digit must be a digit (0-9) or 'X'.", nameof(checkDigit));
         }
 
-        var mod11Number = $"{number}{checkDigit}";
+        var mod11Number = $"{number.ValidateAndTrimNumber()}{checkDigit}";
         return mod11Number.IsValidMod11Number();
 #endif
     }
