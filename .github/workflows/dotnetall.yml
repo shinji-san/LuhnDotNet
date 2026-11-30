@@ -39,7 +39,7 @@ jobs:
     steps:
     # No later step needs the git token: restore talks to nuget.org and
     # nothing pushes to the repository.
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
       with:
         persist-credentials: false
 
@@ -88,7 +88,7 @@ jobs:
     steps:
     # No later step needs the git token: restore talks to nuget.org and
     # nothing pushes to the repository.
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
       with:
         persist-credentials: false
 
