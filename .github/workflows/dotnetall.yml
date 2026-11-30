@@ -47,7 +47,7 @@ jobs:
     # runs need them. Without a global.json the newest SDK on the runner
     # image performs the build.
     - name: Setup .NET SDKs
-      uses: actions/setup-dotnet@v5.1.0
+      uses: actions/setup-dotnet@v6.1.0
       with:
         dotnet-version: |
           10.0.404
@@ -93,7 +93,7 @@ jobs:
         persist-credentials: false
 
     - name: Setup .NET SDKs
-      uses: actions/setup-dotnet@v5.1.0
+      uses: actions/setup-dotnet@v6.1.0
       with:
         dotnet-version: |
           10.0.404
