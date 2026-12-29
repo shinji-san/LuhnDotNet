@@ -41,6 +41,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `'0'.IsValidMod11CheckDigit(null)` returned `true`.
 - `IsValidMod11CheckDigit` now ignores white space around the number, like `IsValidLuhnCheckDigit` and
   `IsValidDammCheckDigit`. Trailing white space used to cause an `InvalidCharacterException`.
+- `IsValidLuhnCheckDigit` now throws an `InvalidCharacterException` on every target framework if the number is
+  `null`, empty or white space. On `netstandard2.0`, `netstandard2.1` and .NET Framework it threw a
+  `NullReferenceException` for `null` and validated the check digit alone otherwise:
+  `'0'.IsValidLuhnCheckDigit("")` returned `true`.
 
 ## [2.0.1] - 2025-06-22
 
