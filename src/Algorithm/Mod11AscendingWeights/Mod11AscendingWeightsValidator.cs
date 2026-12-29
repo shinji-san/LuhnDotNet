@@ -140,7 +140,7 @@ public static class Mod11AscendingWeightsValidator
     {
         if (!checkDigit.IsAsciiDigit() && checkDigit != Mod11AscendingWeightsAlgorithm.SpecialCheckDigitCharacter)
         {
-            throw new InvalidCharacterException($"The check {checkDigit} digit must be a digit (0-9) or 'X'.", nameof(checkDigit));
+            throw new InvalidCharacterException($"The check digit '{checkDigit}' must be a digit (0-9) or 'X'.", nameof(checkDigit));
         }
 
         var trimmedNumber = number.ValidateAndTrimNumber(nameof(number));
@@ -174,7 +174,7 @@ public static class Mod11AscendingWeightsValidator
 #else
         if (!checkDigit.IsAsciiDigit() && checkDigit != Mod11AscendingWeightsAlgorithm.SpecialCheckDigitCharacter)
         {
-            throw new InvalidCharacterException($"The check {checkDigit} digit must be a digit (0-9) or 'X'.", nameof(checkDigit));
+            throw new InvalidCharacterException($"The check digit '{checkDigit}' must be a digit (0-9) or 'X'.", nameof(checkDigit));
         }
 
         var mod11Number = $"{number.ValidateAndTrimNumber(nameof(number))}{checkDigit}";

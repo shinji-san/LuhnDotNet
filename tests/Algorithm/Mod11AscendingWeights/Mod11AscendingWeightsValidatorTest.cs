@@ -212,11 +212,15 @@ public class Mod11AscendingWeightsValidatorTest
     [InlineData('-')]
     public void IsValidMod11CheckDigit_InvalidCheckDigit_ThrowsInvalidCharacterException(char checkDigit)
     {
+        var expectedMessage = $"The check digit '{checkDigit}' must be a digit (0-9) or 'X'.";
+
         var exception = Assert.Throws<InvalidCharacterException>(() => checkDigit.IsValidMod11CheckDigit("097522980"));
         Assert.Equal(nameof(checkDigit), exception.ParamName);
+        Assert.StartsWith(expectedMessage, exception.Message);
 #if NET8_0_OR_GREATER
         exception = Assert.Throws<InvalidCharacterException>(() => checkDigit.IsValidMod11CheckDigit("097522980".AsSpan()));
         Assert.Equal(nameof(checkDigit), exception.ParamName);
+        Assert.StartsWith(expectedMessage, exception.Message);
 #endif
     }
 

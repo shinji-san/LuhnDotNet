@@ -48,6 +48,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The `ParamName` of the `InvalidCharacterException` for an invalid number is now the name of the parameter of the
   called method. It was always `number`, also where the parameter is named `luhnNumber`, `dammNumber` or
   `numberWithCheckDigit`.
+- The message for an invalid Mod 11 check digit had its words in the wrong order: `The check x digit must be a
+  digit (0-9) or 'X'.` It now reads `The check digit 'x' must be a digit (0-9) or 'X'.`
 
 ### Security
 - Exception messages no longer contain the number that was passed in. A mistyped card number ended up in every log
