@@ -45,6 +45,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `null`, empty or white space. On `netstandard2.0`, `netstandard2.1` and .NET Framework it threw a
   `NullReferenceException` for `null` and validated the check digit alone otherwise:
   `'0'.IsValidLuhnCheckDigit("")` returned `true`.
+- The `ParamName` of the `InvalidCharacterException` for an invalid number is now the name of the parameter of the
+  called method. It was always `number`, also where the parameter is named `luhnNumber`, `dammNumber` or
+  `numberWithCheckDigit`.
 
 ## [2.0.1] - 2025-06-22
 

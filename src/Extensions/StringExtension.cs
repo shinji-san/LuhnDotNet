@@ -168,14 +168,16 @@ public static class StringExtension
     /// Checks whether the number is valid
     /// </summary>
     /// <param name="number">An identification number</param>
+    /// <param name="paramName">The name of the public parameter that <paramref name="number"/> was passed as.
+    /// It becomes the <see cref="ArgumentException.ParamName"/> of the exception.</param>
     /// <returns>The trimmed identification number if valid</returns>
     /// <exception cref="InvalidCharacterException"><paramref name="number"/> is not a valid number</exception>
-    internal static string ValidateAndTrimNumber(this string? number)
+    internal static string ValidateAndTrimNumber(this string? number, string paramName)
     {
         var trimmedNumber = number?.Trim();
         if (string.IsNullOrWhiteSpace(trimmedNumber) || trimmedNumber.Any(c => !c.IsAsciiDigit()))
         {
-            throw new InvalidCharacterException($"The string '{number}' is not a number!", nameof(number));
+            throw new InvalidCharacterException($"The string '{number}' is not a number!", paramName);
         }
 
         return trimmedNumber;

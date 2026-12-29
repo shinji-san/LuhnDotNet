@@ -132,14 +132,16 @@ public static class ReadOnlySpanExtensions
     /// Checks whether or not the number is valid
     /// </summary>
     /// <param name="number">An identification number</param>
+    /// <param name="paramName">The name of the public parameter that <paramref name="number"/> was passed as.
+    /// It becomes the <see cref="ArgumentException.ParamName"/> of the exception.</param>
     /// <returns>The trimmed identification number if valid</returns>
     /// <exception cref="InvalidCharacterException"><paramref name="number"/> is not a valid number</exception>
-    internal static ReadOnlySpan<char> ValidateAndTrimNumber(this ReadOnlySpan<char> number)
+    internal static ReadOnlySpan<char> ValidateAndTrimNumber(this ReadOnlySpan<char> number, string paramName)
     {
         var trimmedNumber = number.Trim();
         if (trimmedNumber.IsEmpty || !trimmedNumber.IsDigits())
         {
-            throw new InvalidCharacterException($"The string '{number}' is not a number!", nameof(number));
+            throw new InvalidCharacterException($"The string '{number}' is not a number!", paramName);
         }
 
         return trimmedNumber;
@@ -156,7 +158,7 @@ public static class ReadOnlySpanExtensions
         this ReadOnlySpan<char> number,
         CheckDigitCalculator computeCheckDigit)
     {
-        var trimmedNumber = number.ValidateAndTrimNumber();
+        var trimmedNumber = number.ValidateAndTrimNumber(nameof(number));
         int bufferLength = trimmedNumber.Length + 1;
         char[]? rentedFromPool = null;
         try

@@ -54,7 +54,7 @@ public static class DammCalculator
     /// <exception cref="InvalidCharacterException"><paramref name="number"/> is empty or contains non-digit characters.</exception>
     public static string ComputeDammNumber(this ReadOnlySpan<char> number)
     {
-        return number.ValidateAndTrimNumber().ComputeNumberWithCheckDigit(ComputeDammCheckDigit);
+        return number.ValidateAndTrimNumber(nameof(number)).ComputeNumberWithCheckDigit(ComputeDammCheckDigit);
     }
 #endif
 
@@ -85,7 +85,7 @@ public static class DammCalculator
     /// <exception cref="ArgumentException">The antisymmetric quasigroup must be a 10x10 matrix.</exception>
     public static string ComputeDammNumber(this ReadOnlySpan<char> number, AntisymmetricQuasiGroup antisymmetricQuasiGroup)
     {
-        return number.ValidateAndTrimNumber().ComputeNumberWithCheckDigit(n => ComputeDammCheckDigit(n, antisymmetricQuasiGroup));
+        return number.ValidateAndTrimNumber(nameof(number)).ComputeNumberWithCheckDigit(n => ComputeDammCheckDigit(n, antisymmetricQuasiGroup));
     }
 #endif
 
@@ -116,9 +116,9 @@ public static class DammCalculator
     public static char ComputeDammCheckDigit(this string number)
     {
 #if NET8_0_OR_GREATER
-        return number.AsSpan().ValidateAndTrimNumber().ComputeCheckDigit();
+        return number.AsSpan().ValidateAndTrimNumber(nameof(number)).ComputeCheckDigit();
 #else
-        return number.ValidateAndTrimNumber().ComputeCheckDigit();
+        return number.ValidateAndTrimNumber(nameof(number)).ComputeCheckDigit();
 #endif
     }    
 
@@ -131,7 +131,7 @@ public static class DammCalculator
     /// <exception cref="InvalidCharacterException"><paramref name="number"/> contains non-digit characters or is empty.</exception>
     public static char ComputeDammCheckDigit(this ReadOnlySpan<char> number)
     {
-        return number.ValidateAndTrimNumber().ComputeCheckDigit();
+        return number.ValidateAndTrimNumber(nameof(number)).ComputeCheckDigit();
     }
 #endif
 
@@ -146,9 +146,9 @@ public static class DammCalculator
     public static char ComputeDammCheckDigit(this string number, AntisymmetricQuasiGroup antisymmetricQuasiGroup)
     {
 #if NET8_0_OR_GREATER
-        return number.AsSpan().ValidateAndTrimNumber().ComputeCheckDigit(antisymmetricQuasiGroup);
+        return number.AsSpan().ValidateAndTrimNumber(nameof(number)).ComputeCheckDigit(antisymmetricQuasiGroup);
 #else
-        return number.ValidateAndTrimNumber().ComputeCheckDigit(antisymmetricQuasiGroup);
+        return number.ValidateAndTrimNumber(nameof(number)).ComputeCheckDigit(antisymmetricQuasiGroup);
 #endif
     }
 
@@ -163,7 +163,7 @@ public static class DammCalculator
     /// <exception cref="ArgumentException">The antisymmetric quasigroup must be a 10x10 matrix.</exception>
     public static char ComputeDammCheckDigit(this ReadOnlySpan<char> number, AntisymmetricQuasiGroup antisymmetricQuasiGroup)
     {
-        return number.ValidateAndTrimNumber().ComputeCheckDigit(antisymmetricQuasiGroup);
+        return number.ValidateAndTrimNumber(nameof(number)).ComputeCheckDigit(antisymmetricQuasiGroup);
     }
 #endif
 }

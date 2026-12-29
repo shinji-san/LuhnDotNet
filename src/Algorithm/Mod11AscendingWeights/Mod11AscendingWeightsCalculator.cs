@@ -84,7 +84,7 @@ public static class Mod11AscendingWeightsCalculator
     /// <exception cref="InvalidCharacterException">Thrown if the <paramref name="number"/> contains invalid characters or is not properly formatted.</exception>
     public static char ComputeMod11CheckDigit(this ReadOnlySpan<char> number)
     {
-        return number.ValidateAndTrimNumber().ComputeCheckDigit().FormatCheckDigit();
+        return number.ValidateAndTrimNumber(nameof(number)).ComputeCheckDigit().FormatCheckDigit();
     }
 #endif
 
@@ -99,7 +99,7 @@ public static class Mod11AscendingWeightsCalculator
 #if NET8_0_OR_GREATER
         return number.AsSpan().ComputeMod11CheckDigit();
 #else
-        return number.ValidateAndTrimNumber().ComputeCheckDigit().FormatCheckDigit();
+        return number.ValidateAndTrimNumber(nameof(number)).ComputeCheckDigit().FormatCheckDigit();
 #endif
     }
 

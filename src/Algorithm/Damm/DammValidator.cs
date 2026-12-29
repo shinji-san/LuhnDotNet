@@ -56,7 +56,7 @@ public static class DammValidator
     [SuppressMessage("ReSharper", "UnusedMember.Global")]
     [SuppressMessage("ReSharper", "HeapView.ObjectAllocation")]
     public static bool IsValidDammNumber(this ReadOnlySpan<char> dammNumber) =>
-        dammNumber.ValidateAndTrimNumber().ComputeCheckDigit() == '0';
+        dammNumber.ValidateAndTrimNumber(nameof(dammNumber)).ComputeCheckDigit() == '0';
 
     /// <summary>
     /// Validates whether the provided Damm Number is correct using the Damm algorithm.
@@ -69,7 +69,7 @@ public static class DammValidator
     /// <remarks>The last digit of the <paramref name="dammNumber"/> is treated as the check digit during validation.</remarks>
     public static bool IsValidDammNumber(this ReadOnlySpan<char> dammNumber,
         AntisymmetricQuasiGroup antisymmetricQuasiGroup) =>
-        dammNumber.ValidateAndTrimNumber().ComputeCheckDigit(antisymmetricQuasiGroup) == '0';
+        dammNumber.ValidateAndTrimNumber(nameof(dammNumber)).ComputeCheckDigit(antisymmetricQuasiGroup) == '0';
 #endif
 
     /// <summary>
@@ -88,7 +88,7 @@ public static class DammValidator
 #if NET8_0_OR_GREATER
         dammNumber.AsSpan().IsValidDammNumber();
 #else
-        dammNumber.ValidateAndTrimNumber().ComputeCheckDigit() == '0';
+        dammNumber.ValidateAndTrimNumber(nameof(dammNumber)).ComputeCheckDigit() == '0';
 #endif
 
     /// <summary>
@@ -104,7 +104,7 @@ public static class DammValidator
 #if NET8_0_OR_GREATER
         dammNumber.AsSpan().IsValidDammNumber(antisymmetricQuasiGroup);
 #else
-        dammNumber.ValidateAndTrimNumber().ComputeCheckDigit(antisymmetricQuasiGroup) == '0';
+        dammNumber.ValidateAndTrimNumber(nameof(dammNumber)).ComputeCheckDigit(antisymmetricQuasiGroup) == '0';
 #endif
     
 #if NET8_0_OR_GREATER
@@ -124,7 +124,7 @@ public static class DammValidator
     public static bool IsValidDammCheckDigit(this char checkDigit, ReadOnlySpan<char> number)
     {
         checkDigit.ThrowIfNotDigit();
-        var trimmedNumber = number.ValidateAndTrimNumber();
+        var trimmedNumber = number.ValidateAndTrimNumber(nameof(number));
         return trimmedNumber.CreateNumberWithCheckDigitAndValidate(
             checkDigit,
             n => n.IsValidDammNumber());
@@ -147,7 +147,7 @@ public static class DammValidator
     public static bool IsValidDammCheckDigit(this char checkDigit, ReadOnlySpan<char> number, AntisymmetricQuasiGroup antisymmetricQuasiGroup)
     {
         checkDigit.ThrowIfNotDigit();
-        var trimmedNumber = number.ValidateAndTrimNumber();
+        var trimmedNumber = number.ValidateAndTrimNumber(nameof(number));
         return trimmedNumber.CreateNumberWithCheckDigitAndValidate(
             checkDigit,
             n => n.IsValidDammNumber(antisymmetricQuasiGroup));
@@ -173,7 +173,7 @@ public static class DammValidator
         return checkDigit.IsValidDammCheckDigit(number.AsSpan());
 #else
         checkDigit.ThrowIfNotDigit(nameof(checkDigit));
-        return string.Concat(number.ValidateAndTrimNumber(), checkDigit).IsValidDammNumber();
+        return string.Concat(number.ValidateAndTrimNumber(nameof(number)), checkDigit).IsValidDammNumber();
 #endif
     }
 
@@ -198,7 +198,7 @@ public static class DammValidator
         return checkDigit.IsValidDammCheckDigit(number.AsSpan(), antisymmetricQuasiGroup);
 #else
         checkDigit.ThrowIfNotDigit(nameof(checkDigit));
-        return string.Concat(number.ValidateAndTrimNumber(), checkDigit).IsValidDammNumber(antisymmetricQuasiGroup);
+        return string.Concat(number.ValidateAndTrimNumber(nameof(number)), checkDigit).IsValidDammNumber(antisymmetricQuasiGroup);
 #endif
     }
 }
