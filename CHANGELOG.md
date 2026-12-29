@@ -45,6 +45,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `null`, empty or white space. On `netstandard2.0`, `netstandard2.1` and .NET Framework it threw a
   `NullReferenceException` for `null` and validated the check digit alone otherwise:
   `'0'.IsValidLuhnCheckDigit("")` returned `true`.
+- The `ParamName` of the `InvalidCharacterException` for an invalid number is now the name of the parameter of the
+  called method. It was always `number`, also where the parameter is named `luhnNumber`, `dammNumber` or
+  `numberWithCheckDigit`.
+- The message for an invalid Mod 11 check digit had its words in the wrong order: `The check x digit must be a
+  digit (0-9) or 'X'.` It now reads `The check digit 'x' must be a digit (0-9) or 'X'.`
+
+### Security
+- Exception messages no longer contain the number that was passed in. A mistyped card number ended up in every log
+  that records exceptions: `"4539 1488 0343 646O".IsValidLuhnNumber()` threw `The string '4539 1488 0343 646O' is
+  not a number!`. The message now names the code point and the position of the first invalid character instead:
+  `The character U+0020 at index 4 is not one of the digits '0' to '9'.`
 
 ## [2.0.1] - 2025-06-22
 

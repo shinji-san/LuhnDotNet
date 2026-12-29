@@ -90,5 +90,50 @@ namespace LuhnDotNet
         protected InvalidCharacterException(SerializationInfo info, StreamingContext context) : base(info, context)
         {
         }
+
+        /// <summary>
+        /// Creates the exception for a number that is <see langword="null"/>, empty or consists only of
+        /// white-space characters.
+        /// </summary>
+        /// <param name="paramName">The name of the parameter the number was passed as.</param>
+        /// <returns>The exception to throw.</returns>
+        internal static InvalidCharacterException ForMissingNumber(string paramName) =>
+            new InvalidCharacterException(
+                "The number is null, empty or consists only of white-space characters.",
+                paramName);
+
+        /// <summary>
+        /// Creates the exception for a character of a number that is not a digit.
+        /// </summary>
+        /// <param name="character">The invalid character.</param>
+        /// <param name="index">The zero-based index of <paramref name="character"/> in the number as it was
+        /// passed in, leading white-space characters included.</param>
+        /// <param name="paramName">The name of the parameter the number was passed as.</param>
+        /// <returns>The exception to throw.</returns>
+        internal static InvalidCharacterException ForNonDigit(char character, int index, string paramName) =>
+            ForCharacter(character, index, "one of the digits '0' to '9'", paramName);
+
+        /// <summary>
+        /// Creates the exception for an invalid character of a number.
+        /// </summary>
+        /// <param name="character">The invalid character.</param>
+        /// <param name="index">The zero-based index of <paramref name="character"/> in the number as it was
+        /// passed in, leading white-space characters included.</param>
+        /// <param name="expected">What the character should have been. It completes the sentence
+        /// "The character ... is not ...".</param>
+        /// <param name="paramName">The name of the parameter the number was passed as.</param>
+        /// <returns>The exception to throw.</returns>
+        /// <remarks>
+        /// The message names the code point and the position of the character, never the number. Numbers such as
+        /// card numbers must not reach a log through an exception message.
+        /// </remarks>
+        internal static InvalidCharacterException ForCharacter(
+            char character,
+            int index,
+            string expected,
+            string paramName) =>
+            new InvalidCharacterException(
+                $"The character U+{(int)character:X4} at index {index} is not {expected}.",
+                paramName);
     }
 }

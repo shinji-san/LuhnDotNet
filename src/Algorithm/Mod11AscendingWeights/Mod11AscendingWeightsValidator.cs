@@ -35,9 +35,6 @@ namespace LuhnDotNet.Algorithm.Mod11AscendingWeights;
 
 using Extensions;
 using System;
-#if !NET8_0_OR_GREATER
-using System.Linq;
-#endif
 
 /// <summary>
 /// Provides static methods for validating numbers with Mod-11 check digits,
@@ -55,6 +52,12 @@ public static class Mod11AscendingWeightsValidator
     /// </summary>
     private const string TooShortMessage =
         "A Mod-11 number consists of at least one digit followed by the check digit.";
+
+    /// <summary>
+    /// What the last character of a Mod-11 number has to be. It completes the message of the exception that is
+    /// thrown for another character.
+    /// </summary>
+    private const string CheckDigitDescription = "a Mod-11 check digit ('0' to '9' or 'X')";
 
 #if NET8_0_OR_GREATER
     /// <summary>
@@ -74,7 +77,7 @@ public static class Mod11AscendingWeightsValidator
     /// </exception>
     public static bool IsValidMod11Number(this ReadOnlySpan<char> numberWithCheckDigit)
     {
-        var validateAndTrimNumber = numberWithCheckDigit.ValidateAndTrimMod11Number();
+        var validateAndTrimNumber = numberWithCheckDigit.ValidateAndTrimMod11Number(nameof(numberWithCheckDigit));
         if (validateAndTrimNumber.Length == 10)
         {
             return validateAndTrimNumber.IsValidMod11NumberFast();
@@ -105,7 +108,7 @@ public static class Mod11AscendingWeightsValidator
 #if NET8_0_OR_GREATER
         return IsValidMod11Number(numberWithCheckDigit.AsSpan());
 #else
-        var validateAndTrimNumber = numberWithCheckDigit.ValidateAndTrimMod11Number();
+        var validateAndTrimNumber = numberWithCheckDigit.ValidateAndTrimMod11Number(nameof(numberWithCheckDigit));
         if (validateAndTrimNumber.Length == 10)
         {
             return validateAndTrimNumber.IsValidMod11NumberFast();
@@ -137,10 +140,10 @@ public static class Mod11AscendingWeightsValidator
     {
         if (!checkDigit.IsAsciiDigit() && checkDigit != Mod11AscendingWeightsAlgorithm.SpecialCheckDigitCharacter)
         {
-            throw new InvalidCharacterException($"The check {checkDigit} digit must be a digit (0-9) or 'X'.", nameof(checkDigit));
+            throw new InvalidCharacterException($"The check digit '{checkDigit}' must be a digit (0-9) or 'X'.", nameof(checkDigit));
         }
 
-        var trimmedNumber = number.ValidateAndTrimNumber();
+        var trimmedNumber = number.ValidateAndTrimNumber(nameof(number));
         return trimmedNumber.CreateNumberWithCheckDigitAndValidate(
             checkDigit,
             n => n.IsValidMod11Number());
@@ -171,10 +174,10 @@ public static class Mod11AscendingWeightsValidator
 #else
         if (!checkDigit.IsAsciiDigit() && checkDigit != Mod11AscendingWeightsAlgorithm.SpecialCheckDigitCharacter)
         {
-            throw new InvalidCharacterException($"The check {checkDigit} digit must be a digit (0-9) or 'X'.", nameof(checkDigit));
+            throw new InvalidCharacterException($"The check digit '{checkDigit}' must be a digit (0-9) or 'X'.", nameof(checkDigit));
         }
 
-        var mod11Number = $"{number.ValidateAndTrimNumber()}{checkDigit}";
+        var mod11Number = $"{number.ValidateAndTrimNumber(nameof(number))}{checkDigit}";
         return mod11Number.IsValidMod11Number();
 #endif
     }
@@ -201,6 +204,8 @@ public static class Mod11AscendingWeightsValidator
     /// <param name="number">
     /// The sequence of numeric characters (including the check digit) to validate.
     /// </param>
+    /// <param name="paramName">The name of the public parameter that <paramref name="number"/> was passed as.
+    /// It becomes the <see cref="ArgumentException.ParamName"/> of the exception.</param>
     /// <returns>
     /// The trimmed sequence of numeric characters including the Mod-11 check digit, if the input is valid.
     /// </returns>
@@ -210,56 +215,70 @@ public static class Mod11AscendingWeightsValidator
     /// valid Mod-11 check digit.
     /// </exception>
 #if NET8_0_OR_GREATER
-    private static ReadOnlySpan<char> ValidateAndTrimMod11Number(this ReadOnlySpan<char> number)
+    private static ReadOnlySpan<char> ValidateAndTrimMod11Number(this ReadOnlySpan<char> number, string paramName)
     {
         var trimmedNumber = number.Trim();
         if (trimmedNumber.IsEmpty)
         {
-            throw new InvalidCharacterException($"The string '{number}' is not a number!", nameof(number));
+            throw InvalidCharacterException.ForMissingNumber(paramName);
         }
 
         if (trimmedNumber.Length < MinimumLength)
         {
-            throw new InvalidCharacterException(TooShortMessage, nameof(number));
+            throw new InvalidCharacterException(TooShortMessage, paramName);
         }
 
         var numberWithoutCheckDigit = trimmedNumber[..^1];
-        if (!numberWithoutCheckDigit.IsDigits())
+        if (numberWithoutCheckDigit.TryFindNonDigit(out int index))
         {
-            throw new InvalidCharacterException($"The string '{number}' is not a number!", nameof(number));
+            throw InvalidCharacterException.ForNonDigit(
+                trimmedNumber[index],
+                number.CountLeadingWhiteSpace() + index,
+                paramName);
         }
 
         if (trimmedNumber[^1] != Mod11AscendingWeightsAlgorithm.SpecialCheckDigitCharacter && !trimmedNumber[^1].IsAsciiDigit())
         {
-            throw new InvalidCharacterException($"The string '{number}' ends not with a valid Mod-11 check digit!", nameof(number));
+            throw InvalidCharacterException.ForCharacter(
+                trimmedNumber[^1],
+                number.CountLeadingWhiteSpace() + numberWithoutCheckDigit.Length,
+                CheckDigitDescription,
+                paramName);
         }
 
         return trimmedNumber;
     }
 #else
-    private static string ValidateAndTrimMod11Number(this string? number)
+    private static string ValidateAndTrimMod11Number(this string? number, string paramName)
     {
         var trimmedNumber = number?.Trim();
         if (trimmedNumber is null || trimmedNumber.Length == 0)
         {
-            throw new InvalidCharacterException($"The string '{number}' is not a number!", nameof(number));
+            throw InvalidCharacterException.ForMissingNumber(paramName);
         }
 
         if (trimmedNumber.Length < MinimumLength)
         {
-            throw new InvalidCharacterException(TooShortMessage, nameof(number));
+            throw new InvalidCharacterException(TooShortMessage, paramName);
         }
 
         var numberWithoutCheckDigit = trimmedNumber.Substring(0, trimmedNumber.Length - 1);
-        if (!numberWithoutCheckDigit.All(c => c.IsAsciiDigit()))
+        if (numberWithoutCheckDigit.TryFindNonDigit(out int index))
         {
-            throw new InvalidCharacterException($"The string '{number}' is not a number!", nameof(number));
+            throw InvalidCharacterException.ForNonDigit(
+                trimmedNumber[index],
+                number.CountLeadingWhiteSpace() + index,
+                paramName);
         }
 
         char checkDigit = trimmedNumber[trimmedNumber.Length - 1];
         if (checkDigit != Mod11AscendingWeightsAlgorithm.SpecialCheckDigitCharacter && !checkDigit.IsAsciiDigit())
         {
-            throw new InvalidCharacterException($"The string '{number}' ends not with a valid Mod-11 check digit!", nameof(number));
+            throw InvalidCharacterException.ForCharacter(
+                checkDigit,
+                number.CountLeadingWhiteSpace() + numberWithoutCheckDigit.Length,
+                CheckDigitDescription,
+                paramName);
         }
 
         return trimmedNumber;

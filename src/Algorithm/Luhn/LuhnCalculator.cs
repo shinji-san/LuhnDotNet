@@ -59,7 +59,7 @@ public static class LuhnCalculator
     [SuppressMessage("ReSharper", "HeapView.ObjectAllocation")]
     public static char ComputeLuhnCheckDigit(this ReadOnlySpan<char> number)
     {
-        var sum = number.ValidateAndTrimNumber().DoubleEverySecondDigit(false);
+        var sum = number.ValidateAndTrimNumber(nameof(number)).DoubleEverySecondDigit(false);
         var checkDigit = (LuhnAlgorithm.Modulus - sum) % LuhnAlgorithm.Modulus;
         return checkDigit.ToCharDigit();
     }
@@ -79,7 +79,7 @@ public static class LuhnCalculator
 #if NET8_0_OR_GREATER
         return number.AsSpan().ComputeLuhnCheckDigit();
 #else
-        var sum = number.ValidateAndTrimNumber().DoubleEverySecondDigit(false);
+        var sum = number.ValidateAndTrimNumber(nameof(number)).DoubleEverySecondDigit(false);
         var checkDigit = (LuhnAlgorithm.Modulus - sum) % LuhnAlgorithm.Modulus;
         return checkDigit.ToCharDigit();
 #endif
@@ -115,7 +115,7 @@ public static class LuhnCalculator
 #if NET8_0_OR_GREATER
         return number.AsSpan().ComputeLuhnNumber();
 #else
-        var trimmedNumber = number.ValidateAndTrimNumber();
+        var trimmedNumber = number.ValidateAndTrimNumber(nameof(number));
         return $"{trimmedNumber}{trimmedNumber.ComputeLuhnCheckDigit().ToString(CultureInfo.InvariantCulture)}";
 #endif
     }

@@ -56,7 +56,7 @@ public static class LuhnValidator
     [SuppressMessage("ReSharper", "UnusedMember.Global")]
     [SuppressMessage("ReSharper", "HeapView.ObjectAllocation")]
     public static bool IsValidLuhnNumber(this ReadOnlySpan<char> luhnNumber) =>
-        luhnNumber.ValidateAndTrimNumber().DoubleEverySecondDigit(true) == 0;
+        luhnNumber.ValidateAndTrimNumber(nameof(luhnNumber)).DoubleEverySecondDigit(true) == 0;
 #endif
 
     /// <summary>
@@ -75,7 +75,7 @@ public static class LuhnValidator
 #if NET8_0_OR_GREATER
         luhnNumber.AsSpan().IsValidLuhnNumber();
 #else
-        luhnNumber.ValidateAndTrimNumber().DoubleEverySecondDigit(true) == 0;
+        luhnNumber.ValidateAndTrimNumber(nameof(luhnNumber)).DoubleEverySecondDigit(true) == 0;
 #endif
 
 #if NET8_0_OR_GREATER
@@ -95,7 +95,7 @@ public static class LuhnValidator
     public static bool IsValidLuhnCheckDigit(this char checkDigit, ReadOnlySpan<char> number)
     {
         checkDigit.ThrowIfNotDigit();
-        var trimmedNumber = number.ValidateAndTrimNumber();
+        var trimmedNumber = number.ValidateAndTrimNumber(nameof(number));
         return trimmedNumber.CreateNumberWithCheckDigitAndValidate(
             checkDigit,
             n => n.DoubleEverySecondDigit(true) == 0);
@@ -121,7 +121,7 @@ public static class LuhnValidator
         return checkDigit.IsValidLuhnCheckDigit(number.AsSpan());
 #else
         checkDigit.ThrowIfNotDigit(nameof(checkDigit));
-        return string.Concat(number.ValidateAndTrimNumber(), checkDigit)
+        return string.Concat(number.ValidateAndTrimNumber(nameof(number)), checkDigit)
             .DoubleEverySecondDigit(true) == 0;
 #endif
     }

@@ -132,14 +132,24 @@ public static class ReadOnlySpanExtensions
     /// Checks whether or not the number is valid
     /// </summary>
     /// <param name="number">An identification number</param>
+    /// <param name="paramName">The name of the public parameter that <paramref name="number"/> was passed as.
+    /// It becomes the <see cref="ArgumentException.ParamName"/> of the exception.</param>
     /// <returns>The trimmed identification number if valid</returns>
     /// <exception cref="InvalidCharacterException"><paramref name="number"/> is not a valid number</exception>
-    internal static ReadOnlySpan<char> ValidateAndTrimNumber(this ReadOnlySpan<char> number)
+    internal static ReadOnlySpan<char> ValidateAndTrimNumber(this ReadOnlySpan<char> number, string paramName)
     {
         var trimmedNumber = number.Trim();
-        if (trimmedNumber.IsEmpty || !trimmedNumber.IsDigits())
+        if (trimmedNumber.IsEmpty)
         {
-            throw new InvalidCharacterException($"The string '{number}' is not a number!", nameof(number));
+            throw InvalidCharacterException.ForMissingNumber(paramName);
+        }
+
+        if (trimmedNumber.TryFindNonDigit(out int index))
+        {
+            throw InvalidCharacterException.ForNonDigit(
+                trimmedNumber[index],
+                number.CountLeadingWhiteSpace() + index,
+                paramName);
         }
 
         return trimmedNumber;
@@ -156,7 +166,7 @@ public static class ReadOnlySpanExtensions
         this ReadOnlySpan<char> number,
         CheckDigitCalculator computeCheckDigit)
     {
-        var trimmedNumber = number.ValidateAndTrimNumber();
+        var trimmedNumber = number.ValidateAndTrimNumber(nameof(number));
         int bufferLength = trimmedNumber.Length + 1;
         char[]? rentedFromPool = null;
         try
@@ -179,15 +189,26 @@ public static class ReadOnlySpanExtensions
     }
 
     /// <summary>
-    /// Checks whether or not the <paramref name="number"/> contains only digits
+    /// Searches the <paramref name="number"/> for the first character that is not one of the digits '0' to '9'.
     /// </summary>
     /// <param name="number">An identification number</param>
-    /// <returns><see langword="true" /> if the <paramref name="number"/> contains only digits; otherwise
-    /// <see langword="false"/></returns>
-    internal static bool IsDigits(this ReadOnlySpan<char> number)
+    /// <param name="index">The zero-based index of the first character that is not a digit, if there is one.</param>
+    /// <returns><see langword="true" /> if the <paramref name="number"/> contains a character that is not a
+    /// digit; otherwise <see langword="false"/></returns>
+    internal static bool TryFindNonDigit(this ReadOnlySpan<char> number, out int index)
     {
-        return !number.IsEmpty && number.IndexOfAnyExcept(Digits) == -1;
+        index = number.IndexOfAnyExcept(Digits);
+        return index >= 0;
     }
+
+    /// <summary>
+    /// Counts the white-space characters at the start of the <paramref name="number"/>.
+    /// </summary>
+    /// <param name="number">An identification number as it was passed in</param>
+    /// <returns>The number of leading white-space characters. It is the offset between an index in the trimmed
+    /// number and the index in the <paramref name="number"/>.</returns>
+    internal static int CountLeadingWhiteSpace(this ReadOnlySpan<char> number) =>
+        number.Length - number.TrimStart().Length;
 
     /// <summary>
     /// Creates a number with the specified check digit appended and validates it using the provided validation delegate.

@@ -37,9 +37,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-#if !NET8_0_OR_GREATER
-using System.Linq;
-#else
+#if NET8_0_OR_GREATER
 using System.Buffers;
 #endif
 
@@ -168,17 +166,56 @@ public static class StringExtension
     /// Checks whether the number is valid
     /// </summary>
     /// <param name="number">An identification number</param>
+    /// <param name="paramName">The name of the public parameter that <paramref name="number"/> was passed as.
+    /// It becomes the <see cref="ArgumentException.ParamName"/> of the exception.</param>
     /// <returns>The trimmed identification number if valid</returns>
     /// <exception cref="InvalidCharacterException"><paramref name="number"/> is not a valid number</exception>
-    internal static string ValidateAndTrimNumber(this string? number)
+    internal static string ValidateAndTrimNumber(this string? number, string paramName)
     {
         var trimmedNumber = number?.Trim();
-        if (string.IsNullOrWhiteSpace(trimmedNumber) || trimmedNumber.Any(c => !c.IsAsciiDigit()))
+        if (trimmedNumber is null || trimmedNumber.Length == 0)
         {
-            throw new InvalidCharacterException($"The string '{number}' is not a number!", nameof(number));
+            throw InvalidCharacterException.ForMissingNumber(paramName);
+        }
+
+        if (trimmedNumber.TryFindNonDigit(out int index))
+        {
+            throw InvalidCharacterException.ForNonDigit(
+                trimmedNumber[index],
+                number.CountLeadingWhiteSpace() + index,
+                paramName);
         }
 
         return trimmedNumber;
     }
+
+    /// <summary>
+    /// Searches the <paramref name="number"/> for the first character that is not one of the digits '0' to '9'.
+    /// </summary>
+    /// <param name="number">An identification number</param>
+    /// <param name="index">The zero-based index of the first character that is not a digit, if there is one.</param>
+    /// <returns><see langword="true" /> if the <paramref name="number"/> contains a character that is not a
+    /// digit; otherwise <see langword="false"/></returns>
+    internal static bool TryFindNonDigit(this string number, out int index)
+    {
+        for (index = 0; index < number.Length; index++)
+        {
+            if (!number[index].IsAsciiDigit())
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Counts the white-space characters at the start of the <paramref name="number"/>.
+    /// </summary>
+    /// <param name="number">An identification number as it was passed in</param>
+    /// <returns>The number of leading white-space characters; 0 for <see langword="null"/>. It is the offset
+    /// between an index in the trimmed number and the index in the <paramref name="number"/>.</returns>
+    internal static int CountLeadingWhiteSpace(this string? number) =>
+        number is null ? 0 : number.Length - number.TrimStart().Length;
 #endif
 }
