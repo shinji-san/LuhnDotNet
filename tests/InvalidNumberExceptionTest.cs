@@ -7,6 +7,7 @@ using LuhnDotNet.Algorithm.Mod11AscendingWeights;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Xunit;
 
 /// <summary>
@@ -102,6 +103,12 @@ public class InvalidNumberExceptionTest
     };
 
     /// <summary>
+    /// Names of the operations in <see cref="Operations"/>.
+    /// </summary>
+    public static IEnumerable<object[]> OperationNames =>
+        Operations.Keys.Select(operationName => new object[] { operationName });
+
+    /// <summary>
     /// Every operation in <see cref="Operations"/> combined with every number in <see cref="InvalidNumbers"/>.
     /// </summary>
     public static IEnumerable<object[]> OperationsAndInvalidNumbers =>
@@ -123,5 +130,62 @@ public class InvalidNumberExceptionTest
         var exception = Assert.Throws<InvalidCharacterException>(() => run(invalidNumber));
 
         Assert.Equal(paramName, exception.ParamName);
+    }
+
+    /// <summary>
+    /// Tests that the message doesn't repeat the number, neither as a whole nor in parts.
+    /// </summary>
+    /// <param name="operationName">Name of the operation in <see cref="Operations"/></param>
+    /// <param name="invalidNumber">A number the operation rejects</param>
+    /// <remarks>
+    /// A mistyped card number must not reach a log through the message of the exception.
+    /// </remarks>
+    [Theory(DisplayName = "Invalid number: message doesn't contain the number")]
+    [MemberData(nameof(OperationsAndInvalidNumbers))]
+    public void InvalidNumber_MessageDoesNotContainNumber(string operationName, string invalidNumber)
+    {
+        var (run, _) = Operations[operationName];
+
+        var exception = Assert.Throws<InvalidCharacterException>(() => run(invalidNumber));
+
+        foreach (Match digitGroup in Regex.Matches(invalidNumber ?? string.Empty, "[0-9]{4,}"))
+        {
+            Assert.DoesNotContain(digitGroup.Value, exception.Message);
+        }
+    }
+
+    /// <summary>
+    /// Tests that the message names the code point of the first invalid character and its index in the number as
+    /// it was passed in, leading white space included.
+    /// </summary>
+    /// <param name="operationName">Name of the operation in <see cref="Operations"/></param>
+    [Theory(DisplayName = "Invalid number: message names code point and index of the invalid character")]
+    [MemberData(nameof(OperationNames))]
+    public void InvalidNumber_MessageNamesCodePointAndIndex(string operationName)
+    {
+        var (run, _) = Operations[operationName];
+
+        var exception = Assert.Throws<InvalidCharacterException>(() => run("  4539O48803436467 "));
+
+        Assert.Contains("U+004F at index 6", exception.Message);
+    }
+
+    /// <summary>
+    /// Tests that the message names code point and index of an invalid check digit at the end of a Mod-11 number.
+    /// </summary>
+    [Fact(DisplayName = "Invalid Mod11 check digit: message names code point and index")]
+    public void InvalidMod11CheckDigit_MessageNamesCodePointAndIndex()
+    {
+        const string numberWithInvalidCheckDigit = "  030640615Y ";
+        const string expected = "U+0059 at index 11";
+
+        var exception = Assert.Throws<InvalidCharacterException>(
+            () => numberWithInvalidCheckDigit.IsValidMod11Number());
+        Assert.Contains(expected, exception.Message);
+#if NET8_0_OR_GREATER
+        exception = Assert.Throws<InvalidCharacterException>(
+            () => numberWithInvalidCheckDigit.AsSpan().IsValidMod11Number());
+        Assert.Contains(expected, exception.Message);
+#endif
     }
 }

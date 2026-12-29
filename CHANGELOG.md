@@ -49,6 +49,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   called method. It was always `number`, also where the parameter is named `luhnNumber`, `dammNumber` or
   `numberWithCheckDigit`.
 
+### Security
+- Exception messages no longer contain the number that was passed in. A mistyped card number ended up in every log
+  that records exceptions: `"4539 1488 0343 646O".IsValidLuhnNumber()` threw `The string '4539 1488 0343 646O' is
+  not a number!`. The message now names the code point and the position of the first invalid character instead:
+  `The character U+0020 at index 4 is not one of the digits '0' to '9'.`
+
 ## [2.0.1] - 2025-06-22
 
 ### Changed

@@ -35,9 +35,6 @@ namespace LuhnDotNet.Algorithm.Mod11AscendingWeights;
 
 using Extensions;
 using System;
-#if !NET8_0_OR_GREATER
-using System.Linq;
-#endif
 
 /// <summary>
 /// Provides static methods for validating numbers with Mod-11 check digits,
@@ -55,6 +52,12 @@ public static class Mod11AscendingWeightsValidator
     /// </summary>
     private const string TooShortMessage =
         "A Mod-11 number consists of at least one digit followed by the check digit.";
+
+    /// <summary>
+    /// What the last character of a Mod-11 number has to be. It completes the message of the exception that is
+    /// thrown for another character.
+    /// </summary>
+    private const string CheckDigitDescription = "a Mod-11 check digit ('0' to '9' or 'X')";
 
 #if NET8_0_OR_GREATER
     /// <summary>
@@ -217,7 +220,7 @@ public static class Mod11AscendingWeightsValidator
         var trimmedNumber = number.Trim();
         if (trimmedNumber.IsEmpty)
         {
-            throw new InvalidCharacterException($"The string '{number}' is not a number!", paramName);
+            throw InvalidCharacterException.ForMissingNumber(paramName);
         }
 
         if (trimmedNumber.Length < MinimumLength)
@@ -226,14 +229,21 @@ public static class Mod11AscendingWeightsValidator
         }
 
         var numberWithoutCheckDigit = trimmedNumber[..^1];
-        if (!numberWithoutCheckDigit.IsDigits())
+        if (numberWithoutCheckDigit.TryFindNonDigit(out int index))
         {
-            throw new InvalidCharacterException($"The string '{number}' is not a number!", paramName);
+            throw InvalidCharacterException.ForNonDigit(
+                trimmedNumber[index],
+                number.CountLeadingWhiteSpace() + index,
+                paramName);
         }
 
         if (trimmedNumber[^1] != Mod11AscendingWeightsAlgorithm.SpecialCheckDigitCharacter && !trimmedNumber[^1].IsAsciiDigit())
         {
-            throw new InvalidCharacterException($"The string '{number}' ends not with a valid Mod-11 check digit!", paramName);
+            throw InvalidCharacterException.ForCharacter(
+                trimmedNumber[^1],
+                number.CountLeadingWhiteSpace() + numberWithoutCheckDigit.Length,
+                CheckDigitDescription,
+                paramName);
         }
 
         return trimmedNumber;
@@ -244,7 +254,7 @@ public static class Mod11AscendingWeightsValidator
         var trimmedNumber = number?.Trim();
         if (trimmedNumber is null || trimmedNumber.Length == 0)
         {
-            throw new InvalidCharacterException($"The string '{number}' is not a number!", paramName);
+            throw InvalidCharacterException.ForMissingNumber(paramName);
         }
 
         if (trimmedNumber.Length < MinimumLength)
@@ -253,15 +263,22 @@ public static class Mod11AscendingWeightsValidator
         }
 
         var numberWithoutCheckDigit = trimmedNumber.Substring(0, trimmedNumber.Length - 1);
-        if (!numberWithoutCheckDigit.All(c => c.IsAsciiDigit()))
+        if (numberWithoutCheckDigit.TryFindNonDigit(out int index))
         {
-            throw new InvalidCharacterException($"The string '{number}' is not a number!", paramName);
+            throw InvalidCharacterException.ForNonDigit(
+                trimmedNumber[index],
+                number.CountLeadingWhiteSpace() + index,
+                paramName);
         }
 
         char checkDigit = trimmedNumber[trimmedNumber.Length - 1];
         if (checkDigit != Mod11AscendingWeightsAlgorithm.SpecialCheckDigitCharacter && !checkDigit.IsAsciiDigit())
         {
-            throw new InvalidCharacterException($"The string '{number}' ends not with a valid Mod-11 check digit!", paramName);
+            throw InvalidCharacterException.ForCharacter(
+                checkDigit,
+                number.CountLeadingWhiteSpace() + numberWithoutCheckDigit.Length,
+                CheckDigitDescription,
+                paramName);
         }
 
         return trimmedNumber;
