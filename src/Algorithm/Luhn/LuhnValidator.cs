@@ -121,8 +121,7 @@ public static class LuhnValidator
         return checkDigit.IsValidLuhnCheckDigit(number.AsSpan());
 #else
         checkDigit.ThrowIfNotDigit(nameof(checkDigit));
-        return string.Concat(number.Trim(), checkDigit)
-            .ValidateAndTrimNumber()
+        return string.Concat(number.ValidateAndTrimNumber(), checkDigit)
             .DoubleEverySecondDigit(true) == 0;
 #endif
     }
