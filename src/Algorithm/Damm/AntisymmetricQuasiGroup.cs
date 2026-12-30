@@ -41,91 +41,43 @@ using System.Linq;
 /// The antisymmetric quasigroup is often used in error detection algorithms,
 /// such as the Damm algorithm, for verifying and generating check digits.
 /// </summary>
-public class AntisymmetricQuasiGroup
+/// <remarks>
+/// An instance always holds a table the Damm algorithm can work with. The table it is created from must contain
+/// only the values 0 to 9, each row and each column must contain every value exactly once, the diagonal must be 0,
+/// and the table must be weakly totally antisymmetric: (c * x) * y differs from (c * y) * x for every c and every
+/// x other than y. The instance keeps its own copy of the table. Every conversion checks and copies the table, so
+/// convert a table once and reuse the instance.
+/// </remarks>
+public sealed class AntisymmetricQuasiGroup
 {
     private const int Dimension = 10;
+
+    /// <summary>
+    /// A bit mask with one bit set for each of the values 0 to 9.
+    /// </summary>
+    private const uint AllValues = (1u << Dimension) - 1;
+
     private readonly uint[,] table;
 
     /// <summary>
     /// Represents an antisymmetric quasigroup used in certain error detection algorithms, such as the Damm algorithm.
     /// </summary>
-    /// <param name="table">A jagged array representing the antisymmetric quasigroup.</param>
-    /// <exception cref="ArgumentException">Thrown if the provided table is not a valid 10x10 antisymmetric quasigroup matrix.</exception>
+    /// <param name="table">A copy of the table that represents the antisymmetric quasigroup. The instance takes
+    /// ownership of it.</param>
+    /// <exception cref="ArgumentException">Thrown if the provided table is not a valid antisymmetric quasigroup.</exception>
     private AntisymmetricQuasiGroup(uint[,] table)
     {
-        if (table.GetLength(0) != Dimension || table.GetLength(1) != Dimension)
-        {
-            throw new ArgumentException($"The antisymmetric quasigroup must be a {Dimension}x{Dimension} matrix.", nameof(table));
-        }
-
+        ThrowIfNotAntisymmetricQuasiGroup(table);
         this.table = table;
     }
 
     /// <summary>
-    /// Represents an antisymmetric quasigroup used in certain error detection algorithms, such as the Damm algorithm.
+    /// Reads the value of a cell of a table.
     /// </summary>
-    /// <param name="table">A two-dimensional array representing the antisymmetric quasigroup.</param>
-    /// <exception cref="ArgumentException">Thrown if the provided table is not a valid 10x10 antisymmetric quasigroup matrix.</exception>
-    private AntisymmetricQuasiGroup(uint[][] table)
-    {
-        if (table.Length != Dimension || table.Any(row => row.Length != Dimension))
-        {
-            throw new ArgumentException($"The antisymmetric quasigroup must be a {Dimension}x{Dimension} matrix.", nameof(table));
-        }
-
-        this.table = new uint[Dimension, Dimension];
-        for (int i = 0; i < Dimension; i++)
-        {
-            for (int j = 0; j < Dimension; j++)
-            {
-                this.table[i, j] = table[i][j];
-            }
-        }
-    }
-
-    /// <summary>
-    /// Represents an antisymmetric quasigroup used in certain error detection algorithms, such as the Damm algorithm.
-    /// </summary>
-    /// <param name="table">A jagged array representing the antisymmetric quasigroup.</param>
-    /// <exception cref="ArgumentException">Thrown if the provided table is not a valid 10x10 antisymmetric quasigroup matrix.</exception>
-    private AntisymmetricQuasiGroup(int[,] table)
-    {
-        if (table.GetLength(0) != Dimension || table.GetLength(1) != Dimension)
-        {
-            throw new ArgumentException($"The antisymmetric quasigroup must be a {Dimension}x{Dimension} matrix.", nameof(table));
-        }
-
-        this.table = new uint[Dimension, Dimension];
-        for (int i = 0; i < Dimension; i++)
-        {
-            for (int j = 0; j < Dimension; j++)
-            {
-                this.table[i, j] = (uint)table[i, j];
-            }
-        }
-    }
-
-    /// <summary>
-    /// Represents an antisymmetric quasigroup used in certain error detection algorithms, such as the Damm algorithm.
-    /// </summary>
-    /// <param name="table">A two-dimensional array representing the antisymmetric quasigroup.</param>
-    /// <exception cref="ArgumentException">Thrown if the provided table is not a valid 10x10 antisymmetric quasigroup matrix.</exception>
-    private AntisymmetricQuasiGroup(int[][] table)
-    {
-        if (table.Length != Dimension || table.Any(row => row.Length != Dimension))
-        {
-            throw new ArgumentException($"The antisymmetric quasigroup must be a {Dimension}x{Dimension} matrix.", nameof(table));
-        }
-
-        this.table = new uint[Dimension, Dimension];
-        for (int i = 0; i < Dimension; i++)
-        {
-            for (int j = 0; j < Dimension; j++)
-            {
-                this.table[i, j] = (uint)table[i][j];
-            }
-        }
-    }
+    /// <param name="row">The row index of the cell.</param>
+    /// <param name="column">The column index of the cell.</param>
+    /// <returns>The value of the cell.</returns>
+    private delegate uint Cell(int row, int column);
 
     /// <summary>
     /// Indexer that provides access to elements in the antisymmetric quasigroup table
@@ -157,37 +109,187 @@ public class AntisymmetricQuasiGroup
     /// to an instance of <see cref="AntisymmetricQuasiGroup"/>.
     /// </summary>
     /// <param name="table">A two-dimensional array of unsigned integers representing the antisymmetric quasigroup.</param>
-    /// <returns>An instance of <see cref="AntisymmetricQuasiGroup"/> initialized with the provided table.</returns>
+    /// <returns>An instance of <see cref="AntisymmetricQuasiGroup"/> initialized with a copy of the provided table.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="table"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">Thrown if the provided table is not a valid 10x10 antisymmetric quasigroup matrix.</exception>
     [CLSCompliant(false)]
-    public static implicit operator AntisymmetricQuasiGroup(uint[,] table) => new AntisymmetricQuasiGroup(table);
+    public static implicit operator AntisymmetricQuasiGroup(uint[,] table)
+    {
+        ThrowIfNull(table);
+        ThrowIfDimensionDiffers(table.GetLength(0) == Dimension && table.GetLength(1) == Dimension, nameof(table));
+        return new AntisymmetricQuasiGroup(Copy((row, column) => table[row, column]));
+    }
 
     /// <summary>
     /// Defines an implicit conversion from a jagged array of unsigned integers
     /// to an instance of <see cref="AntisymmetricQuasiGroup"/>.
     /// </summary>
     /// <param name="table">A jagged array of unsigned integers representing the antisymmetric quasigroup.</param>
-    /// <returns>An instance of <see cref="AntisymmetricQuasiGroup"/> initialized with the provided table.</returns>
+    /// <returns>An instance of <see cref="AntisymmetricQuasiGroup"/> initialized with a copy of the provided table.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="table"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">Thrown if the provided table is not a valid 10x10 antisymmetric quasigroup matrix.</exception>
     [CLSCompliant(false)]
-    public static implicit operator AntisymmetricQuasiGroup(uint[][] table) => new AntisymmetricQuasiGroup(table);
+    public static implicit operator AntisymmetricQuasiGroup(uint[][] table)
+    {
+        ThrowIfNull(table);
+        ThrowIfDimensionDiffers(table.Length == Dimension && table.All(row => row is not null && row.Length == Dimension), nameof(table));
+        return new AntisymmetricQuasiGroup(Copy((row, column) => table[row][column]));
+    }
 
     /// <summary>
     /// Defines an implicit conversion from a two-dimensional array of signed integers
     /// to an instance of <see cref="AntisymmetricQuasiGroup"/>.
     /// </summary>
     /// <param name="table">A two-dimensional array of signed integers representing the antisymmetric quasigroup.</param>
-    /// <returns>An instance of <see cref="AntisymmetricQuasiGroup"/> initialized with the provided table.</returns>
+    /// <returns>An instance of <see cref="AntisymmetricQuasiGroup"/> initialized with a copy of the provided table.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="table"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">Thrown if the provided table is not a valid 10x10 antisymmetric quasigroup matrix.</exception>
-    public static implicit operator AntisymmetricQuasiGroup(int[,] table) => new AntisymmetricQuasiGroup(table);
+    public static implicit operator AntisymmetricQuasiGroup(int[,] table)
+    {
+        ThrowIfNull(table);
+        ThrowIfDimensionDiffers(table.GetLength(0) == Dimension && table.GetLength(1) == Dimension, nameof(table));
+        return new AntisymmetricQuasiGroup(Copy((row, column) => unchecked((uint)table[row, column])));
+    }
 
     /// <summary>
     /// Defines an implicit conversion from a jagged array of integers
     /// to an instance of <see cref="AntisymmetricQuasiGroup"/>.
     /// </summary>
     /// <param name="table">A jagged array of integers representing the antisymmetric quasigroup.</param>
-    /// <returns>An instance of <see cref="AntisymmetricQuasiGroup"/> initialized with the provided table.</returns>
+    /// <returns>An instance of <see cref="AntisymmetricQuasiGroup"/> initialized with a copy of the provided table.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="table"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">Thrown if the provided table is not a valid 10x10 antisymmetric quasigroup matrix.</exception>
     [CLSCompliant(false)]
-    public static implicit operator AntisymmetricQuasiGroup(int[][] table) => new AntisymmetricQuasiGroup(table);
-} 
+    public static implicit operator AntisymmetricQuasiGroup(int[][] table)
+    {
+        ThrowIfNull(table);
+        ThrowIfDimensionDiffers(table.Length == Dimension && table.All(row => row is not null && row.Length == Dimension), nameof(table));
+        return new AntisymmetricQuasiGroup(Copy((row, column) => unchecked((uint)table[row][column])));
+    }
+
+    /// <summary>
+    /// Throws an <see cref="ArgumentNullException"/> if the table is <see langword="null"/>.
+    /// </summary>
+    /// <param name="table">The table to convert.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="table"/> is <see langword="null"/>.</exception>
+    private static void ThrowIfNull(Array table)
+    {
+        if (table is null)
+        {
+            throw new ArgumentNullException(nameof(table));
+        }
+    }
+
+    /// <summary>
+    /// Throws an <see cref="ArgumentException"/> if the table to convert doesn't have ten rows of ten values.
+    /// </summary>
+    /// <param name="hasDimension"><see langword="true"/> if the table has ten rows of ten values.</param>
+    /// <param name="paramName">The name of the parameter that holds the table.</param>
+    /// <exception cref="ArgumentException"><paramref name="hasDimension"/> is <see langword="false"/>.</exception>
+    private static void ThrowIfDimensionDiffers(bool hasDimension, string paramName)
+    {
+        if (!hasDimension)
+        {
+            throw new ArgumentException($"The antisymmetric quasigroup must be a {Dimension}x{Dimension} matrix.", paramName);
+        }
+    }
+
+    /// <summary>
+    /// Copies a table of ten rows of ten values.
+    /// </summary>
+    /// <param name="cell">Reads a cell of the table to copy.</param>
+    /// <returns>The copy. A negative value of the source becomes a value greater than 9.</returns>
+    private static uint[,] Copy(Cell cell)
+    {
+        var copy = new uint[Dimension, Dimension];
+        for (int row = 0; row < Dimension; row++)
+        {
+            for (int column = 0; column < Dimension; column++)
+            {
+                copy[row, column] = cell(row, column);
+            }
+        }
+
+        return copy;
+    }
+
+    /// <summary>
+    /// Throws an <see cref="ArgumentException"/> if the table isn't one the Damm algorithm can work with.
+    /// </summary>
+    /// <param name="table">A table of ten rows of ten values.</param>
+    /// <exception cref="ArgumentException">The table contains a value greater than 9, a row or a column doesn't
+    /// contain every value exactly once, the diagonal isn't 0, or the table isn't weakly totally antisymmetric.
+    /// </exception>
+    /// <remarks>
+    /// Without these properties the algorithm fails silently or late. A table of zeros makes every number valid,
+    /// a value greater than 9 ends in an <see cref="IndexOutOfRangeException"/> for some numbers only, a table
+    /// without the zero diagonal computes check digits that don't validate, and a table that isn't antisymmetric
+    /// misses transposed digits.
+    /// </remarks>
+    private static void ThrowIfNotAntisymmetricQuasiGroup(uint[,] table)
+    {
+        for (int row = 0; row < Dimension; row++)
+        {
+            for (int column = 0; column < Dimension; column++)
+            {
+                if (table[row, column] >= Dimension)
+                {
+                    throw new ArgumentException(
+                        $"The antisymmetric quasigroup must contain only the values 0 to 9, but the value at [{row}, {column}] isn't one of them.",
+                        nameof(table));
+                }
+            }
+        }
+
+        for (int index = 0; index < Dimension; index++)
+        {
+            uint valuesInRow = 0;
+            uint valuesInColumn = 0;
+            for (int other = 0; other < Dimension; other++)
+            {
+                valuesInRow |= 1u << (int)table[index, other];
+                valuesInColumn |= 1u << (int)table[other, index];
+            }
+
+            if (valuesInRow != AllValues)
+            {
+                throw new ArgumentException(
+                    $"Each row of the antisymmetric quasigroup must contain every value from 0 to 9 exactly once, but row {index} doesn't.",
+                    nameof(table));
+            }
+
+            if (valuesInColumn != AllValues)
+            {
+                throw new ArgumentException(
+                    $"Each column of the antisymmetric quasigroup must contain every value from 0 to 9 exactly once, but column {index} doesn't.",
+                    nameof(table));
+            }
+        }
+
+        for (int index = 0; index < Dimension; index++)
+        {
+            if (table[index, index] != 0)
+            {
+                throw new ArgumentException(
+                    $"The diagonal of the antisymmetric quasigroup must be 0, but the value at [{index}, {index}] is {table[index, index]}.",
+                    nameof(table));
+            }
+        }
+
+        for (uint c = 0; c < Dimension; c++)
+        {
+            for (uint x = 0; x < Dimension; x++)
+            {
+                for (uint y = x + 1; y < Dimension; y++)
+                {
+                    if (table[table[c, x], y] == table[table[c, y], x])
+                    {
+                        throw new ArgumentException(
+                            $"The quasigroup must be weakly totally antisymmetric, but (c * x) * y equals (c * y) * x for c = {c}, x = {x} and y = {y}.",
+                            nameof(table));
+                    }
+                }
+            }
+        }
+    }
+}
