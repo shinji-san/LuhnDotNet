@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- Runs the tests of ..\tests against the netstandard2.0 and the netstandard2.1 build of
+         the library. No other test loads these two builds: the test project in ..\tests gets
+         the net472, net48, net481, net10.0 and net11.0 builds. A netstandard build has no
+         runtime of its own, so each target framework of this project runs one of them. -->
+    <PropertyGroup>
+        <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+        <LibraryTargetFramework Condition="'$(TargetFramework)' == 'net10.0'">netstandard2.0</LibraryTargetFramework>
+        <LibraryTargetFramework Condition="'$(TargetFramework)' == 'net11.0'">netstandard2.1</LibraryTargetFramework>
+        <Nullable>disable</Nullable>
+        <IsPackable>false</IsPackable>
+        <!-- The test sources ask NET8_0_OR_GREATER whether the library has its span overloads.
+             The netstandard builds have none, so the symbol must stay undefined although the
+             tests are compiled for net10.0 and net11.0. -->
+        <DisableImplicitFrameworkDefines>true</DisableImplicitFrameworkDefines>
+        <!-- CA1707: test names follow Method_State_Expected and keep their underscores. -->
+        <NoWarn>$(NoWarn);CA1707</NoWarn>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Compile Include="..\tests\**\*.cs" Exclude="..\tests\bin\**;..\tests\obj\**" LinkBase="tests" />
+        <!-- LoadedBuildTest compares the build that the tests loaded with this value. -->
+        <AssemblyMetadata Include="LibraryTargetFramework" Value="$(LibraryTargetFramework)" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.NET.Test.Sdk" />
+        <PackageReference Include="xunit" />
+        <PackageReference Include="xunit.runner.visualstudio">
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+            <PrivateAssets>all</PrivateAssets>
+        </PackageReference>
+    </ItemGroup>
+
+    <!-- SetTargetFramework selects the build of the library. Without it, the reference
+         resolves to the net10.0 or net11.0 build, which ..\tests already covers. -->
+    <ItemGroup>
+        <ProjectReference Include="..\src\LuhnDotNet.csproj" SetTargetFramework="TargetFramework=$(LibraryTargetFramework)" />
+    </ItemGroup>
+
+</Project>
