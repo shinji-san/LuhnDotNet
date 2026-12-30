@@ -230,6 +230,7 @@ Here is an example of how to use these methods to validate an ISIN:
 using System;
 using LuhnDotNet;
 using LuhnDotNet.Algorithm.Luhn;
+using LuhnDotNet.Extensions;
 
 namespace Example5
 {
@@ -254,6 +255,7 @@ Here is an example of how to compute the check digit of an ISIN:
 using System;
 using LuhnDotNet;
 using LuhnDotNet.Algorithm.Luhn;
+using LuhnDotNet.Extensions;
 
 namespace Example6
 {
@@ -276,6 +278,7 @@ The `LuhnDotNet` library can be used to compute the check digit of a credit card
 using System;
 using LuhnDotNet;
 using LuhnDotNet.Algorithm.Luhn;
+using LuhnDotNet.Extensions;
 
 namespace Example7
 {
@@ -298,6 +301,7 @@ The `LuhnDotNet` library can be used to validate a credit card number according 
 using System;
 using LuhnDotNet;
 using LuhnDotNet.Algorithm.Luhn;
+using LuhnDotNet.Extensions;
 
 namespace Example8
 {
@@ -493,6 +497,7 @@ Here is an example of how to compute the check digit of an ISBN-10 number using 
 using System;
 using LuhnDotNet;
 using LuhnDotNet.Algorithm.Mod11AscendingWeights;
+using LuhnDotNet.Extensions;
 
 namespace Example17
 {
@@ -516,6 +521,7 @@ Here is an example of how to compute the complete ISBN-10 number using the `Luhn
 using System;
 using LuhnDotNet;
 using LuhnDotNet.Algorithm.Mod11AscendingWeights;
+using LuhnDotNet.Extensions;
 
 namespace Example18
 {
@@ -540,6 +546,7 @@ Here is an example of how to validate an ISBN-10 number using the `LuhnDotNet` l
 using System;
 using LuhnDotNet;
 using LuhnDotNet.Algorithm.Mod11AscendingWeights;
+using LuhnDotNet.Extensions;
 
 namespace Example19
 {

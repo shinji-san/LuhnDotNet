@@ -1,0 +1,118 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- Compiles the C# examples of README.md, so that an example that no longer compiles breaks
+         the build. The examples exist only in the README: before each compile, the target below
+         copies every ```csharp block into the intermediate output folder. -->
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <OutputType>Library</OutputType>
+        <Nullable>disable</Nullable>
+        <IsPackable>false</IsPackable>
+        <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+        <ReadmeFile>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '..', 'README.md'))</ReadmeFile>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\src\LuhnDotNet.csproj"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <UpToDateCheckInput Include="$(ReadmeFile)"/>
+    </ItemGroup>
+
+    <!-- Writes each fenced code block of a language to a file of its own. A #line directive at the
+         top of the file makes the compiler report errors with the line numbers of the Markdown
+         file. -->
+    <UsingTask TaskName="ExtractCodeBlocks" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+        <ParameterGroup>
+            <MarkdownFile ParameterType="System.String" Required="true"/>
+            <Language ParameterType="System.String" Required="true"/>
+            <OutputDirectory ParameterType="System.String" Required="true"/>
+            <Files ParameterType="Microsoft.Build.Framework.ITaskItem[]" Output="true"/>
+        </ParameterGroup>
+        <Task>
+            <Code Type="Fragment" Language="cs"><![CDATA[
+const string Fence = "```";
+string markdownPath = Path.GetFullPath(MarkdownFile);
+string[] lines = File.ReadAllLines(markdownPath);
+Directory.CreateDirectory(OutputDirectory);
+
+var files = new List<ITaskItem>();
+var written = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+List<string> block = null;
+int fenceLineNumber = 0;
+for (int index = 0; index < lines.Length; index++)
+{
+    string line = lines[index].Trim();
+    if (block == null)
+    {
+        if (line == Fence + Language)
+        {
+            fenceLineNumber = index + 1;
+            block = new List<string> { "#line " + (fenceLineNumber + 1) + " \"" + markdownPath + "\"" };
+        }
+
+        continue;
+    }
+
+    if (line != Fence)
+    {
+        block.Add(lines[index]);
+        continue;
+    }
+
+    string path = Path.Combine(OutputDirectory, "Line" + fenceLineNumber + ".cs");
+    string content = string.Join(Environment.NewLine, block) + Environment.NewLine;
+
+    // An unchanged file keeps its time stamp, so that the compiler does not run again.
+    if (!File.Exists(path) || File.ReadAllText(path) != content)
+    {
+        File.WriteAllText(path, content);
+    }
+
+    written.Add(Path.GetFullPath(path));
+    files.Add(new TaskItem(path));
+    block = null;
+}
+
+if (block != null)
+{
+    Log.LogError("The code block that starts in line {0} of {1} has no end.", fenceLineNumber, markdownPath);
+    return false;
+}
+
+// Files of blocks that no longer exist or that moved to another line.
+foreach (string stale in Directory.GetFiles(OutputDirectory, "*.cs"))
+{
+    if (!written.Contains(Path.GetFullPath(stale)))
+    {
+        File.Delete(stale);
+    }
+}
+
+Files = files.ToArray();
+]]></Code>
+        </Task>
+    </UsingTask>
+
+    <Target Name="ExtractReadmeExamples" BeforeTargets="CoreCompile;BeforeCompile">
+        <!-- Set here and not at the top of the file: the intermediate output path is known only
+             when the targets run. -->
+        <PropertyGroup>
+            <ReadmeExamplesDirectory>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'readme'))</ReadmeExamplesDirectory>
+        </PropertyGroup>
+
+        <ExtractCodeBlocks MarkdownFile="$(ReadmeFile)" Language="csharp" OutputDirectory="$(ReadmeExamplesDirectory)">
+            <Output TaskParameter="Files" ItemName="ReadmeExample"/>
+        </ExtractCodeBlocks>
+
+        <!-- Without this check, a README without a single recognized example would pass. -->
+        <Error Condition="'@(ReadmeExample)' == ''" Text="No C# example found in $(ReadmeFile)."/>
+
+        <ItemGroup>
+            <Compile Include="@(ReadmeExample)"/>
+            <FileWrites Include="@(ReadmeExample)"/>
+        </ItemGroup>
+    </Target>
+
+</Project>
