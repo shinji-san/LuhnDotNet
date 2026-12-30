@@ -100,6 +100,7 @@ public static class DammValidator
     /// otherwise <see langword="false" />.</returns>
     /// <exception cref="InvalidCharacterException"><paramref name="dammNumber"/> contains non-numeric characters.</exception>
     /// <remarks>The check digit must be placed at the end of the <paramref name="dammNumber"/> (on the right side).</remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="antisymmetricQuasiGroup"/> is <see langword="null"/>.</exception>
     public static bool IsValidDammNumber(this string dammNumber, AntisymmetricQuasiGroup antisymmetricQuasiGroup) =>
 #if NET8_0_OR_GREATER
         dammNumber.AsSpan().IsValidDammNumber(antisymmetricQuasiGroup);
@@ -142,6 +143,7 @@ public static class DammValidator
     /// It contains non-numeric characters.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The <paramref name="checkDigit"/> value is greater than 9.
     /// The <paramref name="checkDigit"/> value must be between 0 and 9.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="antisymmetricQuasiGroup"/> is <see langword="null"/>.</exception>
     [SuppressMessage("ReSharper", "UnusedMember.Global")]
     [SuppressMessage("ReSharper", "HeapView.ObjectAllocation")]
     public static bool IsValidDammCheckDigit(this char checkDigit, ReadOnlySpan<char> number, AntisymmetricQuasiGroup antisymmetricQuasiGroup)
@@ -189,6 +191,7 @@ public static class DammValidator
     /// It contains non-numeric characters.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The <paramref name="checkDigit"/> value is greater than 9.
     /// The <paramref name="checkDigit"/> value must be between 0 and 9.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="antisymmetricQuasiGroup"/> is <see langword="null"/>.</exception>
     [SuppressMessage("ReSharper", "UnusedMember.Global")]
     [SuppressMessage("ReSharper", "HeapView.ObjectAllocation")]
     public static bool IsValidDammCheckDigit(this char checkDigit, string number,

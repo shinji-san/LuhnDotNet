@@ -62,6 +62,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   digit (0-9) or 'X'.` It now reads `The check digit 'x' must be a digit (0-9) or 'X'.`
 - Converting `null` to an `AntisymmetricQuasiGroup` throws an `ArgumentNullException` instead of a
   `NullReferenceException`.
+- Passing `null` as `antisymmetricQuasiGroup` to a Damm method throws an `ArgumentNullException` instead of a
+  `NullReferenceException`.
 
 ### Security
 - Exception messages no longer contain the number that was passed in. A mistyped card number ended up in every log

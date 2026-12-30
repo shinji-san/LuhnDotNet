@@ -160,6 +160,20 @@ public class DammValidatorTest
 #endif
      }
 
+     [Fact(DisplayName = "Validation with a null quasigroup throws ArgumentNullException")]
+     public void IsValid_WithNullQuasiGroup_ThrowsArgumentNullException()
+     {
+         const string parameterName = "antisymmetricQuasiGroup";
+         AntisymmetricQuasiGroup nullQuasiGroup = null;
+
+         Assert.Equal(parameterName, Assert.Throws<ArgumentNullException>(() => "5724".IsValidDammNumber(nullQuasiGroup)).ParamName);
+         Assert.Equal(parameterName, Assert.Throws<ArgumentNullException>(() => '4'.IsValidDammCheckDigit("572", nullQuasiGroup)).ParamName);
+#if NET8_0_OR_GREATER
+         Assert.Equal(parameterName, Assert.Throws<ArgumentNullException>(() => "5724".AsSpan().IsValidDammNumber(nullQuasiGroup)).ParamName);
+         Assert.Equal(parameterName, Assert.Throws<ArgumentNullException>(() => '4'.IsValidDammCheckDigit("572".AsSpan(), nullQuasiGroup)).ParamName);
+#endif
+     }
+
      private static AntisymmetricQuasiGroup CustomQuasiGroup
      {
          get

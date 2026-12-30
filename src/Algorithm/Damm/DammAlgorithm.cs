@@ -34,9 +34,7 @@
 namespace LuhnDotNet.Algorithm.Damm;
 
 using Extensions;
-#if NET8_0_OR_GREATER
 using System;
-#endif
 
 /// <summary>
 /// Provides methods for calculating and validating check digits
@@ -98,23 +96,42 @@ internal static class DammAlgorithm
     /// </summary>
     /// <param name="number">The numeric input provided as a <see cref="ReadOnlySpan{T}"/> of characters
     /// representing the digits to process.</param>
-    /// <param name="antisymmetricQuasigroup">A ten-by-ten antisymmetric quasigroup table </param>
+    /// <param name="antisymmetricQuasiGroup">A ten-by-ten antisymmetric quasigroup table </param>
     /// <returns>The calculated check digit as a <see cref="char"/>.</returns>
-    internal static char ComputeCheckDigit(this ReadOnlySpan<char> number, AntisymmetricQuasiGroup antisymmetricQuasigroup)
+    /// <exception cref="ArgumentNullException"><paramref name="antisymmetricQuasiGroup"/> is
+    /// <see langword="null"/>.</exception>
+    /// <remarks>
+    /// Every public method that takes a quasigroup ends here, so this is the one place that rejects
+    /// <see langword="null"/>. The parameter has the name of the public parameters, because it becomes the
+    /// <see cref="ArgumentException.ParamName"/> of the exception.
+    /// </remarks>
+    internal static char ComputeCheckDigit(this ReadOnlySpan<char> number, AntisymmetricQuasiGroup antisymmetricQuasiGroup)
 #else
     /// <summary>
     /// Computes the check digit for a given number using the Damm algorithm with an antisymmetric quasigroup.
     /// </summary>
     /// <param name="number">The input number as a string to process to compute the check digit.</param>
-    /// <param name="antisymmetricQuasigroup">An instance of <see cref="AntisymmetricQuasiGroup"/> used in the Damm algorithm.</param>
+    /// <param name="antisymmetricQuasiGroup">An instance of <see cref="AntisymmetricQuasiGroup"/> used in the Damm algorithm.</param>
     /// <returns>The computed check digit as an unsigned integer.</returns>
-    internal static char ComputeCheckDigit(this string number, AntisymmetricQuasiGroup antisymmetricQuasigroup)
+    /// <exception cref="ArgumentNullException"><paramref name="antisymmetricQuasiGroup"/> is
+    /// <see langword="null"/>.</exception>
+    /// <remarks>
+    /// Every public method that takes a quasigroup ends here, so this is the one place that rejects
+    /// <see langword="null"/>. The parameter has the name of the public parameters, because it becomes the
+    /// <see cref="ArgumentException.ParamName"/> of the exception.
+    /// </remarks>
+    internal static char ComputeCheckDigit(this string number, AntisymmetricQuasiGroup antisymmetricQuasiGroup)
 #endif
     {
+        if (antisymmetricQuasiGroup is null)
+        {
+            throw new ArgumentNullException(nameof(antisymmetricQuasiGroup));
+        }
+
         var interimDigit = 0u;
         foreach (var digit in number)
         {
-            interimDigit = antisymmetricQuasigroup[interimDigit, digit.ToUnsignedIntegerDigit()];
+            interimDigit = antisymmetricQuasiGroup[interimDigit, digit.ToUnsignedIntegerDigit()];
         }
 
         return interimDigit.ToCharDigit();

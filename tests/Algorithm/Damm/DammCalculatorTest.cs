@@ -147,6 +147,20 @@ public class DammCalculatorTest
 #endif
     }
 
+    [Fact(DisplayName = "Compute Damm check digit and number with a null quasigroup throws ArgumentNullException")]
+    public void Compute_WithNullQuasigroup_ThrowsArgumentNullException()
+    {
+        const string parameterName = "antisymmetricQuasiGroup";
+        AntisymmetricQuasiGroup nullQuasigroup = null;
+
+        Assert.Equal(parameterName, Assert.Throws<ArgumentNullException>(() => "123".ComputeDammCheckDigit(nullQuasigroup)).ParamName);
+        Assert.Equal(parameterName, Assert.Throws<ArgumentNullException>(() => "123".ComputeDammNumber(nullQuasigroup)).ParamName);
+#if NET8_0_OR_GREATER
+        Assert.Equal(parameterName, Assert.Throws<ArgumentNullException>(() => "123".AsSpan().ComputeDammCheckDigit(nullQuasigroup)).ParamName);
+        Assert.Equal(parameterName, Assert.Throws<ArgumentNullException>(() => "123".AsSpan().ComputeDammNumber(nullQuasigroup)).ParamName);
+#endif
+    }
+
     [Fact(DisplayName = "Compute Damm check digit with  invalid quasigroup size throws ArgumentException")]
     public void ComputeDammCheckDigit_WithInvalidQuasigroupSize_ThrowsArgumentException()
     {

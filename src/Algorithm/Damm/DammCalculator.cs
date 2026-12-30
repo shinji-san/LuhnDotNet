@@ -83,6 +83,7 @@ public static class DammCalculator
     /// <returns>A string containing the input number with the computed Damm check digit appended.</returns>
     /// <exception cref="InvalidCharacterException"><paramref name="number"/> is empty or contains non-digit characters.</exception>
     /// <exception cref="ArgumentException">The antisymmetric quasigroup must be a 10x10 matrix.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="antisymmetricQuasiGroup"/> is <see langword="null"/>.</exception>
     public static string ComputeDammNumber(this ReadOnlySpan<char> number, AntisymmetricQuasiGroup antisymmetricQuasiGroup)
     {
         return number.ValidateAndTrimNumber(nameof(number)).ComputeNumberWithCheckDigit(n => ComputeDammCheckDigit(n, antisymmetricQuasiGroup));
@@ -97,6 +98,7 @@ public static class DammCalculator
     /// <returns>A string containing the input number with the computed Damm check digit appended.</returns>
     /// <exception cref="InvalidCharacterException"><paramref name="number"/> is empty or contains non-digit characters.</exception>
     /// <exception cref="ArgumentException">The antisymmetric quasigroup must be a 10x10 matrix.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="antisymmetricQuasiGroup"/> is <see langword="null"/>.</exception>
     public static string ComputeDammNumber(this string number, AntisymmetricQuasiGroup antisymmetricQuasiGroup)
     {
 #if NET8_0_OR_GREATER
@@ -143,6 +145,7 @@ public static class DammCalculator
     /// <returns>The computed Damm algorithm check digit as a <see cref="char"/>.</returns>
     /// <exception cref="InvalidCharacterException"><paramref name="number"/> is empty or contains non-digit characters.</exception>
     /// <exception cref="ArgumentException">The antisymmetric quasigroup must be a 10x10 matrix.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="antisymmetricQuasiGroup"/> is <see langword="null"/>.</exception>
     public static char ComputeDammCheckDigit(this string number, AntisymmetricQuasiGroup antisymmetricQuasiGroup)
     {
 #if NET8_0_OR_GREATER
@@ -161,6 +164,7 @@ public static class DammCalculator
     /// <returns>The check digit calculated using the Damm algorithm as a <see cref="char"/>.</returns>
     /// <exception cref="InvalidCharacterException"><paramref name="number"/> contains non-digit characters or is empty.</exception>
     /// <exception cref="ArgumentException">The antisymmetric quasigroup must be a 10x10 matrix.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="antisymmetricQuasiGroup"/> is <see langword="null"/>.</exception>
     public static char ComputeDammCheckDigit(this ReadOnlySpan<char> number, AntisymmetricQuasiGroup antisymmetricQuasiGroup)
     {
         return number.ValidateAndTrimNumber(nameof(number)).ComputeCheckDigit(antisymmetricQuasiGroup);
