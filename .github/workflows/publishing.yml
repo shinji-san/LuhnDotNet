@@ -28,12 +28,12 @@ jobs:
     steps:
     # No later step needs the git token: restore talks to nuget.org and
     # nothing pushes to the repository.
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       with:
         persist-credentials: false
 
     - name: Setup .NET SDKs
-      uses: actions/setup-dotnet@v5.1.0
+      uses: actions/setup-dotnet@baa11fbfe1d6520db94683bd5c7a3818018e4309 # v5.1.0
       with:
         dotnet-version: |
           10.0.404
@@ -64,12 +64,12 @@ jobs:
     steps:
     # No later step needs the git token: restore talks to nuget.org and
     # nothing pushes to the repository.
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       with:
         persist-credentials: false
 
     - name: Setup .NET SDKs
-      uses: actions/setup-dotnet@v5.1.0
+      uses: actions/setup-dotnet@baa11fbfe1d6520db94683bd5c7a3818018e4309 # v5.1.0
       with:
         dotnet-version: |
           10.0.404
