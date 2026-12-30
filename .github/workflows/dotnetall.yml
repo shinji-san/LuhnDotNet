@@ -70,6 +70,15 @@ jobs:
     - name: Test (net11.0)
       run: dotnet test --no-restore --no-build --configuration Release --framework net11.0 tests/LuhnDotNetTest.csproj
 
+    # The netstandard builds of the library have no runtime of their own. The
+    # second test project runs the same tests against them: the netstandard2.0
+    # build on .NET 10 and the netstandard2.1 build on .NET 11.
+    - name: Test (netstandard2.0 on net10.0)
+      run: dotnet test --no-restore --no-build --configuration Release --framework net10.0 tests-netstandard/LuhnDotNetTest.NetStandard.csproj
+
+    - name: Test (netstandard2.1 on net11.0)
+      run: dotnet test --no-restore --no-build --configuration Release --framework net11.0 tests-netstandard/LuhnDotNetTest.NetStandard.csproj
+
     - name: Prepare README.md for NuGet package
       run: |
         grep -n "## Install LuhnDotNet package" README.md | cut -d: -f 1| xargs -i tail -n +{} README.md > TMP.md && sed -i '1s/^/# Setup\r\n/' TMP.md && mv -f TMP.md README.md
