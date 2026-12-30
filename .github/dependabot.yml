@@ -12,6 +12,36 @@ updates:
       - "shinji-san"
     reviewers:
       - "shinji-san"
+    groups:
+      # One collective pull request per week instead of one per package. The
+      # ruleset of develop requires an up-to-date branch, so every merged
+      # pull request sends the remaining ones back for an update. Only
+      # version updates land here: with target-branch set, this block does
+      # not govern security updates.
+      nuget-version-updates:
+        applies-to: version-updates
+        patterns:
+          - "*"
+
+  # Security updates always target the default branch (main) and ignore any
+  # block that sets target-branch, so they need this block of their own.
+  # open-pull-requests-limit: 0 switches off version updates against main
+  # (releases flow develop -> main); security pull requests are not subject
+  # to that limit.
+  - package-ecosystem: "nuget"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 0
+    assignees:
+      - "shinji-san"
+    reviewers:
+      - "shinji-san"
+    groups:
+      nuget-security-updates:
+        applies-to: security-updates
+        patterns:
+          - "*"
 
   - package-ecosystem: github-actions
     directory: "/"
@@ -22,3 +52,10 @@ updates:
       - "shinji-san"
     reviewers:
       - "shinji-san"
+    groups:
+      # The init and analyze steps of the CodeQL workflow must run the same
+      # action version: init writes a configuration that analyze reads back.
+      # The group keeps both steps in one pull request.
+      codeql-action:
+        patterns:
+          - "github/codeql-action*"
