@@ -10,6 +10,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Target frameworks `net10.0` and `net11.0`.
 - Target framework `net481`.
 
+### Changed
+- **Breaking:** An array is only converted to an `AntisymmetricQuasiGroup` if the Damm algorithm can work with it:
+  it contains only the values 0 to 9, every row and every column contains each value exactly once, the diagonal is
+  0, and the table is weakly totally antisymmetric. Otherwise the conversion throws an `ArgumentException`. Only the
+  size was checked before: a table of zeros made every number valid, and a wrong value ended in an
+  `IndexOutOfRangeException` or an `ArgumentOutOfRangeException` for some numbers only.
+- `AntisymmetricQuasiGroup` keeps its own copy of the table. Changing a `uint[,]` array after the conversion no
+  longer changes the check digits. Every conversion checks and copies the table, so convert a table once and reuse
+  the instance instead of passing the array to every call. The class is sealed.
+
 ### Removed
 - **Breaking:** Target frameworks `net8.0` and `net9.0`, which reached end of support on 2026-11-10. Projects on
   .NET 8 or .NET 9 now resolve the `netstandard2.1` asset, which has no `ReadOnlySpan<char>` overloads. Move to
@@ -50,6 +60,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `numberWithCheckDigit`.
 - The message for an invalid Mod 11 check digit had its words in the wrong order: `The check x digit must be a
   digit (0-9) or 'X'.` It now reads `The check digit 'x' must be a digit (0-9) or 'X'.`
+- Converting `null` to an `AntisymmetricQuasiGroup` throws an `ArgumentNullException` instead of a
+  `NullReferenceException`.
 
 ### Security
 - Exception messages no longer contain the number that was passed in. A mistyped card number ended up in every log

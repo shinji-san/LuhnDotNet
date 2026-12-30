@@ -8,6 +8,23 @@ using Xunit;
 
 public class DammCalculatorTest
 {
+    /// <summary>
+    /// A valid quasigroup table for the tests that are about the number, not about the table.
+    /// </summary>
+    private static readonly uint[,] QuasiGroupTable =
+    {
+        { 0, 3, 1, 7, 5, 9, 8, 6, 4, 2 },
+        { 7, 0, 9, 2, 1, 5, 4, 8, 6, 3 },
+        { 4, 2, 0, 6, 8, 7, 1, 3, 5, 9 },
+        { 1, 7, 5, 0, 9, 8, 3, 4, 2, 6 },
+        { 6, 1, 2, 3, 0, 4, 5, 9, 7, 8 },
+        { 3, 6, 7, 4, 2, 0, 9, 5, 8, 1 },
+        { 5, 8, 6, 9, 7, 2, 0, 1, 3, 4 },
+        { 8, 9, 4, 5, 3, 6, 2, 0, 1, 7 },
+        { 9, 4, 3, 8, 6, 1, 7, 2, 0, 5 },
+        { 2, 5, 8, 1, 4, 3, 6, 7, 9, 0 }
+    };
+
     [Theory(DisplayName = "Computes Damm check digit for numbers")]
     [InlineData("572", '4')]
     [InlineData("1234567", '1')]
@@ -159,7 +176,7 @@ public class DammCalculatorTest
     public void ComputeDammCheckDigit_WithCustomQuasigroup_InvalidNumber_ThrowsInvalidCharacterException(
         string invalidNumber)
     {
-        uint[,] antisymmetricQuasigroup = new uint[10, 10];
+        uint[,] antisymmetricQuasigroup = QuasiGroupTable;
 
         Assert.Throws<InvalidCharacterException>(() => invalidNumber.ComputeDammCheckDigit(antisymmetricQuasigroup));
 #if NET8_0_OR_GREATER
@@ -174,7 +191,7 @@ public class DammCalculatorTest
     public void ComputeDammNumber_WithCustomQuasigroup_InvalidNumber_ThrowsInvalidCharacterException(
         string invalidNumber)
     {
-        uint[,] antisymmetricQuasigroup = new uint[10, 10];
+        uint[,] antisymmetricQuasigroup = QuasiGroupTable;
 
         Assert.Throws<InvalidCharacterException>(() => invalidNumber.ComputeDammNumber(antisymmetricQuasigroup));
 #if NET8_0_OR_GREATER

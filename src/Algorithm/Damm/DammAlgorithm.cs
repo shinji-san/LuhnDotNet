@@ -58,7 +58,7 @@ internal static class DammAlgorithm
     /// </summary>
     /// <remarks>Source: https://en.wikipedia.org/wiki/Damm_algorithm#cite_note-fenwick2014-1
     /// and https://archiv.ub.uni-marburg.de/diss/z2004/0516/pdf/dhmd.pdf</remarks>
-    private static readonly uint[,] DefaultAntisymmetricQuasigroup =
+    private static readonly AntisymmetricQuasiGroup DefaultAntisymmetricQuasigroup = new uint[,]
     {
         { 0, 3, 1, 7, 5, 9, 8, 6, 4, 2 },
         { 7, 0, 9, 2, 1, 5, 4, 8, 6, 3 },

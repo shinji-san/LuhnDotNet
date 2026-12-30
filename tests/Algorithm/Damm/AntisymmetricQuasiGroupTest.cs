@@ -215,4 +215,175 @@ public class AntisymmetricQuasiGroupTest
             Enumerable.Range(0, 10).All(i => Enumerable.Range(0, 10).All(j => quasiGroup[i, j] is >= 0 and <= 9)),
             "All values in the quasi-group should be between 0 and 9");
     }
+
+    [Fact(DisplayName = "Conversion of a null table throws ArgumentNullException")]
+    public void Conversion_WithNullTable_ShouldThrowArgumentNullException()
+    {
+        // Arrange
+        int[,] intTable = null;
+        uint[,] uintTable = null;
+        int[][] jaggedIntTable = null;
+        uint[][] jaggedUintTable = null;
+
+        // Act & Assert
+        Assert.Equal("table", Assert.Throws<ArgumentNullException>(() => { AntisymmetricQuasiGroup _ = intTable; }).ParamName);
+        Assert.Equal("table", Assert.Throws<ArgumentNullException>(() => { AntisymmetricQuasiGroup _ = uintTable; }).ParamName);
+        Assert.Equal("table", Assert.Throws<ArgumentNullException>(() => { AntisymmetricQuasiGroup _ = jaggedIntTable; }).ParamName);
+        Assert.Equal("table", Assert.Throws<ArgumentNullException>(() => { AntisymmetricQuasiGroup _ = jaggedUintTable; }).ParamName);
+    }
+
+    [Fact(DisplayName = "Conversion of a jagged array with a null row throws ArgumentException")]
+    public void Conversion_WithNullRow_ShouldThrowArgumentException()
+    {
+        // Arrange
+        var jaggedTable = Enumerable
+            .Range(0, 10).Select(i => Enumerable.Range(0, 10).Select(j => IntegerQuasiGroupTable[i, j]).ToArray())
+            .ToArray();
+        jaggedTable[4] = null;
+
+        // Act & Assert
+        var exception = Assert.Throws<ArgumentException>(() =>
+        {
+            AntisymmetricQuasiGroup _ = jaggedTable;
+        });
+
+        Assert.Contains("must be a 10x10 matrix", exception.Message);
+        Assert.Equal("table", exception.ParamName);
+    }
+
+    [Theory(DisplayName = "Conversion of a table with a value outside 0 to 9 throws ArgumentException")]
+    [InlineData(10)]
+    [InlineData(12)]
+    [InlineData(-1)]
+    [InlineData(int.MinValue)]
+    public void Conversion_WithValueOutOfRange_ShouldThrowArgumentException(int invalidValue)
+    {
+        // Arrange
+        var table = ValidTable();
+        table[3, 4] = invalidValue;
+
+        // Act & Assert
+        AssertRejected(table, "the value at [3, 4] isn't one of them");
+    }
+
+    [Fact(DisplayName = "Conversion of a table of zeros throws ArgumentException")]
+    public void Conversion_WithTableOfZeros_ShouldThrowArgumentException()
+    {
+        // A table of zeros made every number a valid Damm number.
+        AssertRejected(new int[10, 10], "row 0 doesn't");
+    }
+
+    [Fact(DisplayName = "Conversion of a table with a value twice in a row throws ArgumentException")]
+    public void Conversion_WithValueTwiceInRow_ShouldThrowArgumentException()
+    {
+        // Arrange: swapping two values of a column leaves the column intact and breaks both rows.
+        var table = ValidTable();
+        (table[2, 5], table[7, 5]) = (table[7, 5], table[2, 5]);
+
+        // Act & Assert
+        AssertRejected(table, "row 2 doesn't");
+    }
+
+    [Fact(DisplayName = "Conversion of a table with a value twice in a column throws ArgumentException")]
+    public void Conversion_WithValueTwiceInColumn_ShouldThrowArgumentException()
+    {
+        // Arrange: swapping two values of a row leaves the row intact and breaks both columns.
+        var table = ValidTable();
+        (table[5, 2], table[5, 7]) = (table[5, 7], table[5, 2]);
+
+        // Act & Assert
+        AssertRejected(table, "column 2 doesn't");
+    }
+
+    [Fact(DisplayName = "Conversion of a table without the zero diagonal throws ArgumentException")]
+    public void Conversion_WithoutZeroDiagonal_ShouldThrowArgumentException()
+    {
+        // Arrange: swapping two rows keeps every row and column a permutation and moves the zeros off the diagonal.
+        var table = ValidTable();
+        for (int column = 0; column < 10; column++)
+        {
+            (table[1, column], table[2, column]) = (table[2, column], table[1, column]);
+        }
+
+        // Act & Assert
+        AssertRejected(table, "The diagonal of the antisymmetric quasigroup must be 0, but the value at [1, 1] is 2");
+    }
+
+    [Fact(DisplayName = "Conversion of a table that isn't antisymmetric throws ArgumentException")]
+    public void Conversion_WithoutAntisymmetry_ShouldThrowArgumentException()
+    {
+        // Arrange: subtraction modulo 10 has permutations in every row and column and a zero diagonal,
+        // but (c * x) * y equals (c * y) * x whenever x and y differ by 5.
+        var table = new int[10, 10];
+        for (int row = 0; row < 10; row++)
+        {
+            for (int column = 0; column < 10; column++)
+            {
+                table[row, column] = (column - row + 10) % 10;
+            }
+        }
+
+        // Act & Assert
+        AssertRejected(table, "(c * x) * y equals (c * y) * x for c = 0, x = 0 and y = 5");
+    }
+
+    [Fact(DisplayName = "Conversion accepts another antisymmetric quasigroup than the default one")]
+    public void Conversion_WithRelabelledTable_ShouldCreateInstance()
+    {
+        // Arrange: renaming the values 1 and 2 everywhere yields an isomorphic quasigroup. 0 keeps its name,
+        // so the diagonal stays 0.
+        int Rename(int value) => value switch { 1 => 2, 2 => 1, _ => value };
+        var table = new int[10, 10];
+        for (int row = 0; row < 10; row++)
+        {
+            for (int column = 0; column < 10; column++)
+            {
+                table[Rename(row), Rename(column)] = Rename(IntegerQuasiGroupTable[row, column]);
+            }
+        }
+
+        // Act
+        AntisymmetricQuasiGroup quasiGroup = table;
+
+        // Assert
+        Assert.NotEqual(IntegerQuasiGroupTable[0, 1], quasiGroup[0, 1]);
+        Assert.True("572".ComputeDammNumber(quasiGroup).IsValidDammNumber(quasiGroup));
+    }
+
+    [Fact(DisplayName = "Quasigroup keeps its own copy of the table")]
+    public void Conversion_ShouldCopyTable()
+    {
+        // Arrange
+        var intTable = ValidTable();
+        var uintTable = (uint[,])UnsignedIntegerQuasiGroupTable.Clone();
+        AntisymmetricQuasiGroup quasiGroupFromInt = intTable;
+        AntisymmetricQuasiGroup quasiGroupFromUint = uintTable;
+
+        // Act
+        intTable[0, 1] = 9;
+        uintTable[0, 1] = 9;
+
+        // Assert
+        Assert.Equal(3, quasiGroupFromInt[0, 1]);
+        Assert.Equal(3, quasiGroupFromUint[0, 1]);
+    }
+
+    [Fact(DisplayName = "Quasigroup class is sealed")]
+    public void AntisymmetricQuasiGroup_ShouldBeSealed()
+    {
+        Assert.True(typeof(AntisymmetricQuasiGroup).IsSealed);
+    }
+
+    private static int[,] ValidTable() => (int[,])IntegerQuasiGroupTable.Clone();
+
+    private static void AssertRejected(int[,] table, string expectedMessagePart)
+    {
+        var exception = Assert.Throws<ArgumentException>(() =>
+        {
+            AntisymmetricQuasiGroup _ = table;
+        });
+
+        Assert.Contains(expectedMessagePart, exception.Message);
+        Assert.Equal("table", exception.ParamName);
+    }
 }
