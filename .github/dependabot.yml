@@ -59,3 +59,24 @@ updates:
       codeql-action:
         patterns:
           - "github/codeql-action*"
+
+  # The SDK that builds, named in global.json. The .NET 10 SDK that the
+  # workflows install for its runtime is not covered: Dependabot does not
+  # update the dotnet-version input of setup-dotnet.
+  - package-ecosystem: "dotnet-sdk"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    target-branch: "develop"
+    assignees:
+      - "shinji-san"
+    reviewers:
+      - "shinji-san"
+    ignore:
+      # Dependabot offers only the newest release. After the next major
+      # release it would therefore stop offering patches of the current
+      # version. A new major SDK is no routine update either: the workflows
+      # would have to install the .NET 11 runtime for the net11.0 test run.
+      - dependency-name: "dotnet-sdk"
+        update-types:
+          - "version-update:semver-major"

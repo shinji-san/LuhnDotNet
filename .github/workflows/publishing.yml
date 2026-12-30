@@ -35,9 +35,8 @@ jobs:
     - name: Setup .NET SDKs
       uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
-        dotnet-version: |
-          10.0.404
-          11.0.100
+        global-json-file: global.json
+        dotnet-version: 10.0.405
 
     - name: Restore
       run: dotnet restore LuhnDotNet.slnx
@@ -71,9 +70,8 @@ jobs:
     - name: Setup .NET SDKs
       uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
-        dotnet-version: |
-          10.0.404
-          11.0.100
+        global-json-file: global.json
+        dotnet-version: 10.0.405
 
     - name: Decrypt large secret
       run: ./.github/secrets/decrypt_publisher_snk.sh

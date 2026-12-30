@@ -43,15 +43,14 @@ jobs:
       with:
         persist-credentials: false
 
-    # The SDKs are installed for their runtimes: the net10.0 and net11.0 test
-    # runs need them. Without a global.json the newest SDK on the runner
-    # image performs the build.
+    # global.json names the SDK that builds, and the action installs exactly
+    # that version. The .NET 10 SDK is installed for its runtime: the net10.0
+    # test run needs it.
     - name: Setup .NET SDKs
       uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
-        dotnet-version: |
-          10.0.404
-          11.0.100
+        global-json-file: global.json
+        dotnet-version: 10.0.405
 
     - name: Restore
       run: dotnet restore LuhnDotNet.slnx
@@ -95,9 +94,8 @@ jobs:
     - name: Setup .NET SDKs
       uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
-        dotnet-version: |
-          10.0.404
-          11.0.100
+        global-json-file: global.json
+        dotnet-version: 10.0.405
 
     - name: Restore
       run: dotnet restore LuhnDotNet.slnx
