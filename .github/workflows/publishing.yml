@@ -7,7 +7,7 @@ on:
     paths-ignore:
     - '**.md'
 
-# The repository default for the workflow token is not relied on. Both jobs
+# The repository default for the workflow token is not relied on. All jobs
 # only read the sources. The package is pushed to nuget.org with its own API
 # key, not with this token.
 permissions:
@@ -15,10 +15,9 @@ permissions:
 
 jobs:
   # Since the .NET 11 SDK, 'dotnet test' refuses to run .NET Framework test
-  # assemblies on Linux, so the net472/net48/net481 suites cannot run in the
-  # publishing job below. They gate it from here instead: 'needs' keeps a
-  # release from publishing unless they pass on the real .NET Framework,
-  # mirroring the job split in dotnetall.yml.
+  # assemblies on Linux, so the net472/net48/net481 suites run here. 'needs'
+  # keeps a release from publishing unless they pass on the real .NET
+  # Framework, mirroring the job split in dotnetall.yml.
   test-windows:
 
     runs-on: windows-2025
@@ -53,9 +52,12 @@ jobs:
     - name: Test (net481)
       run: dotnet test --no-restore --no-build --configuration Release --framework net481 tests/LuhnDotNetTest.csproj
 
-  build:
+  # The modern target frameworks and the netstandard builds. Like test-windows,
+  # this job gates the publish job through 'needs' and receives no secret:
+  # the tests and the packages that only the test and benchmark projects
+  # reference run here, on a different machine than the publisher key.
+  test:
 
-    needs: test-windows
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -73,12 +75,6 @@ jobs:
         global-json-file: global.json
         dotnet-version: 10.0.405
 
-    - name: Decrypt large secret
-      run: ./.github/secrets/decrypt_publisher_snk.sh
-      env:
-        PUBLISHER_SNK: ${{ secrets.PUBLISHER_SNK }}
-        PUBLISHER_PUB_KEY: ${{ secrets.PUBLISHER_PUB_KEY }}
-
     - name: Restore
       run: dotnet restore LuhnDotNet.slnx
 
@@ -86,8 +82,7 @@ jobs:
       run: dotnet build --no-restore --configuration Release LuhnDotNet.slnx
 
     # Only the modern target frameworks run here. The .NET Framework suites
-    # already ran in the test-windows job, which gates this job through
-    # 'needs'.
+    # run in the test-windows job.
     - name: Test (net10.0)
       run: dotnet test --no-restore --no-build --configuration Release --framework net10.0 tests/LuhnDotNetTest.csproj
 
@@ -103,6 +98,34 @@ jobs:
     - name: Test (netstandard2.1 on net11.0)
       run: dotnet test --no-restore --no-build --configuration Release --framework net11.0 tests-netstandard/LuhnDotNetTest.NetStandard.csproj
 
+  # Builds, packs and pushes the library alone. The publisher key signs the
+  # release. From the moment it is decrypted, only src/LuhnDotNet.csproj is
+  # built and packed, so no test and no package of the test or benchmark
+  # projects runs on the machine that holds the key. Restore and the README
+  # step come before the decryption because they do not need the key.
+  publish:
+
+    needs: [test-windows, test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+    # No later step needs the git token: restore talks to nuget.org and
+    # nothing pushes to the repository.
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: Setup .NET SDKs
+      uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      with:
+        global-json-file: global.json
+        dotnet-version: 10.0.405
+
+    - name: Restore
+      run: dotnet restore src/LuhnDotNet.csproj
+
     - name: Remove obsolete NuGet packages
       run: rm -f src/bin/Release/LuhnDotNet*.nupk
 
@@ -111,8 +134,17 @@ jobs:
         grep -n "## Install LuhnDotNet package" README.md | cut -d: -f 1| xargs -i tail -n +{} README.md > TMP.md && sed -i '1s/^/# Setup\r\n/' TMP.md && mv -f TMP.md README.md
         grep -n "# CLI building instructions" README.md | cut -d: -f 1| xargs -i head -n {} README.md | head -n -1 > TMP.md && mv -f TMP.md README.md
 
+    - name: Decrypt large secret
+      run: ./.github/secrets/decrypt_publisher_snk.sh
+      env:
+        PUBLISHER_SNK: ${{ secrets.PUBLISHER_SNK }}
+        PUBLISHER_PUB_KEY: ${{ secrets.PUBLISHER_PUB_KEY }}
+
+    - name: Build
+      run: dotnet build --no-restore --configuration Release src/LuhnDotNet.csproj
+
     - name: Create package
-      run: dotnet pack --no-restore --no-build --configuration Release LuhnDotNet.slnx
+      run: dotnet pack --no-restore --no-build --configuration Release src/LuhnDotNet.csproj
 
     - name: Publish package
       run: dotnet nuget push $(find src/bin/Release -type f  -name 'LuhnDotNet*.nupkg' -print 2> /dev/null) -k  ${{ secrets.NUGET_API_KEY }}  -s https://api.nuget.org/v3/index.json --skip-duplicate
