@@ -6,6 +6,9 @@
         <SignAssembly>True</SignAssembly>
         <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
         <Nullable>enable</Nullable>
+        <!-- CA1510 asks for ArgumentNullException.ThrowIfNull, which does not exist on
+             netstandard2.0, netstandard2.1 and .NET Framework. -->
+        <NoWarn>$(NoWarn);CA1510</NoWarn>
         <Authors>Sebastian Walther</Authors>
         <PackageId>LuhnDotNet</PackageId>
         <PackageIcon>icon.png</PackageIcon>

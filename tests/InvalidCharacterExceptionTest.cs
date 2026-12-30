@@ -40,7 +40,7 @@ public class InvalidCharacterExceptionTest
         // Arrange
         var paramName = "paramName";
         var exceptionMassage = "Invalid character encountered.";
-        var innerException = new Exception("Inner exception message.");
+        var innerException = new InvalidOperationException("Inner exception message.");
 
         // Act
         var exception = new InvalidCharacterException(exceptionMassage, paramName, innerException);

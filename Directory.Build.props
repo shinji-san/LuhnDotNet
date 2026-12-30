@@ -16,6 +16,27 @@
     <NuGetAuditMode>all</NuGetAuditMode>
   </PropertyGroup>
 
+  <!-- A warning fails the build, so that warnings cannot pile up unnoticed. -->
+  <PropertyGroup>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <!-- Findings of the NuGet audit stay warnings. As errors, a newly published advisory would
+       break every build of unchanged code, the release build included. -->
+  <PropertyGroup>
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+  </PropertyGroup>
+
+  <!-- Code analysis with the recommended rules. The analysis level names a version instead of
+       "latest": a newer SDK then brings no new rules, and with them no new build errors, until
+       this value is raised on purpose. EnableNETAnalyzers is off by default for netstandard2.0,
+       netstandard2.1 and .NET Framework, and those are the only targets that compile the code
+       behind #else. -->
+  <PropertyGroup>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>10.0-recommended</AnalysisLevel>
+  </PropertyGroup>
+
   <!-- Maps source paths to /_/ so that builds are reproducible across machines. Only on the
        build server: locally it would break navigating from the debugger to the sources. -->
   <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
