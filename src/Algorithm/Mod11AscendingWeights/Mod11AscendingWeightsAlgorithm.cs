@@ -70,15 +70,23 @@ internal static class Mod11AscendingWeightsAlgorithm
     internal static uint ComputeCheckDigit(this string number)    
 #endif
     {
-        uint sum = 0;
+        ulong sum = 0;
         uint weight = 1;
 
         foreach (char digit in number)
         {
             sum += digit.ToUnsignedIntegerDigit() * weight;
+
+            // Keeps the weight below the modulus; weights that differ by a multiple of it are equivalent.
+            // A term is then at most 90, so the 64-bit sum cannot overflow for any length. With the
+            // ascending weight, a 32-bit sum overflowed from 30,894 digits on and gave a wrong check digit.
             weight++;
+            if (weight == Modulus)
+            {
+                weight = 0;
+            }
         }
 
-        return sum % Modulus;
+        return (uint)(sum % Modulus);
     }
 }
