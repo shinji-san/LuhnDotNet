@@ -260,7 +260,6 @@ jobs:
       run: ./.github/secrets/decrypt_publisher_snk.sh
       env:
         PUBLISHER_SNK: ${{ secrets.PUBLISHER_SNK }}
-        PUBLISHER_PUB_KEY: ${{ secrets.PUBLISHER_PUB_KEY }}
 
     - name: Build
       run: dotnet build --no-restore --configuration Release src/LuhnDotNet.csproj
