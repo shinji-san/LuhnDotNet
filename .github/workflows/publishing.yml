@@ -54,9 +54,40 @@ jobs:
         echo "Tag ${GITHUB_REF_NAME} is a well-formed SemVer release tag."
 
     # No later step needs the git token: nothing pushes to the repository.
+    # The whole history is fetched because the next step asks whether the
+    # tagged commit is part of main.
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
+        fetch-depth: 0
+
+    # A final release has to stand on main: by then the release pull request
+    # is merged. The version check below does not catch a final tag on
+    # develop, because develop carries the raised version before that merge.
+    # Pre-releases, which are the tags with a '-' suffix, are exempt: git-flow
+    # cuts alphas, betas and release candidates from develop or a release
+    # branch.
+    - name: Require a final release to be on main
+      run: |
+        set -euo pipefail
+        if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+          echo "Tag ${GITHUB_REF_NAME} is a pre-release; it may stand on any branch."
+          exit 0
+        fi
+        # The runner starts this script with 'bash -e', so the exit code has
+        # to be collected without ending the script: 1 means "not on main",
+        # anything higher means that git could not answer.
+        status=0
+        git merge-base --is-ancestor HEAD origin/main || status=$?
+        if [ "$status" -eq 0 ]; then
+          echo "Tag ${GITHUB_REF_NAME} is on main."
+        elif [ "$status" -eq 1 ]; then
+          echo "::error::Tag ${GITHUB_REF_NAME} is a final release, but its commit $(git rev-parse --short HEAD) is not part of main; refusing to publish."
+          exit 1
+        else
+          echo "::error::Could not determine whether tag ${GITHUB_REF_NAME} is on main (git exited with ${status}); refusing to publish."
+          exit 1
+        fi
 
     # Only the SDK from global.json: this job evaluates the project and runs
     # no test, so it does not need the .NET 10 runtime.
