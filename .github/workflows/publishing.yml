@@ -256,7 +256,7 @@ jobs:
       run: dotnet restore src/LuhnDotNet.csproj
 
     - name: Remove obsolete NuGet packages
-      run: rm -f src/bin/Release/LuhnDotNet*.nupk
+      run: rm -f src/bin/Release/LuhnDotNet*.nupkg
 
     - name: Decrypt large secret
       run: ./.github/secrets/decrypt_publisher_snk.sh
