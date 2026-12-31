@@ -9,8 +9,6 @@ on:
     # visibly instead of skipping the release silently.
     tags:
     - 'v[0-9]+.[0-9]+.[0-9]+*'
-    paths-ignore:
-    - '**.md'
 
 # Keep a tag from racing itself: a re-pushed tag or a re-run queues behind the run
 # already publishing that version instead of pushing it twice at once. Never cancel in
