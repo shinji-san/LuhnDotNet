@@ -1,5 +1,5 @@
 # LuhnDotNet
-![LuhnDotNet Logo](images/social-media-preview.png)
+![LuhnDotNet Logo](https://raw.githubusercontent.com/shinji-san/LuhnDotNet/main/images/social-media-preview.png)
 
 A C# implementation of the Luhn algorithm and other check digit algorithms, which can be used to validate identification numbers like credit card numbers, International Securities Identification Numbers (ISINs), ISBN, PZN and more.
 
@@ -8,81 +8,15 @@ The Luhn algorithm is a checksum formula used to validate identification numbers
 The Modulo 11 algorithm with ascending weights is another checksum formula used to validate identification numbers like PZN (Pharmazentralnummer) and ISBN-10. It works by multiplying each digit by a weight, summing the results, and calculating the check digit based on the modulo 11 of the sum.
 
 # Build & Test Status Of Default Branch
-<table>
-  <thead>
-    <tr>
-        <th>Status</th>
-        <th>Solution</th>
-        <th>Project Format</th>
-        <th>.NET Version</th>
-    </tr>
-  </thead>
-  <tbody>
-      <tr>
-          <td rowspan=7><a href ="https://github.com/shinji-san/LuhnDotNet/actions/workflows/dotnetall.yml" target="_blank"><img src="https://github.com/shinji-san/LuhnDotNet/actions/workflows/dotnetall.yml/badge.svg?branch=main" alt="Build status"/></a></td>
-          <td rowspan=7><code>LuhnDotNet.slnx</code></td>
-          <td rowspan=7>SDK</td>
-          <td>Standard 2.0</td>
-      </tr>
-      <tr>
-          <td>Standard 2.1</td>
-      </tr>
-      <tr>
-          <td>FX 4.7.2</td>
-      </tr>
-      <tr>
-          <td>FX 4.8</td>
-      </tr>
-      <tr>
-          <td>FX 4.8.1</td>
-      </tr>
-      <tr>
-          <td>.NET 10</td>
-      </tr>
-      <tr>
-          <td>.NET 11</td>
-      </tr>
-  </tbody>
-</table>
+| Status | Solution | Project Format | .NET Version |
+|---|---|---|---|
+| [![Build status](https://github.com/shinji-san/LuhnDotNet/actions/workflows/dotnetall.yml/badge.svg?branch=main)](https://github.com/shinji-san/LuhnDotNet/actions/workflows/dotnetall.yml) | `LuhnDotNet.slnx` | SDK | Standard 2.0, Standard 2.1, FX 4.7.2, FX 4.8, FX 4.8.1, .NET 10, .NET 11 |
 
 # NuGet
 ## Supported Target Frameworks
-<table>
-  <thead>
-    <tr>
-        <th>Build And Test Status</th>
-        <th>NuGet Version</th>
-        <th>Git Tag</th>
-        <th>Target Frameworks</th>
-    </tr>
-  </thead>
-  <tbody>
-      <tr>
-          <td rowspan=7><a href="https://github.com/shinji-san/LuhnDotNet/actions/workflows/publishing.yml" target="_blank"><img src="https://github.com/shinji-san/LuhnDotNet/actions/workflows/publishing.yml/badge.svg" alt="LuhnDotNet - NuGet Publishing"/></a></td>
-          <td rowspan=7><a href="https://badge.fury.io/nu/LuhnDotNet" target="_blank"><img src="https://badge.fury.io/nu/LuhnDotNet.svg" alt="NuGet Version 2.0.1"/></a></td>
-          <td rowspan=7><a href="https://github.com/shinji-san/LuhnDotNet/tree/v2.0.1" target="_blank"><img src="https://img.shields.io/badge/LuhnDotNet-2.0.1-green.svg?logo=github&logoColor=959da5&color=2ebb4e&labelColor=2b3137" alt="Tag"/></a></td>
-          <td>.NET 10</td>
-      </tr>
-      <tr>
-          <td>.NET 11</td>
-      </tr>
-      <tr>
-          <td>Standard 2.0</td>
-      </tr>
-      <tr>
-          <td>Standard 2.1</td>
-      </tr>
-      <tr>
-          <td>FX 4.7.2</td>
-      </tr>
-      <tr>
-          <td>FX 4.8</td>
-      </tr>
-      <tr>
-          <td>FX 4.8.1</td>
-      </tr>
-  </tbody>
-</table>
+| Build And Test Status | NuGet Version | Git Tag | Target Frameworks |
+|---|---|---|---|
+| [![LuhnDotNet - NuGet Publishing](https://github.com/shinji-san/LuhnDotNet/actions/workflows/publishing.yml/badge.svg)](https://github.com/shinji-san/LuhnDotNet/actions/workflows/publishing.yml) | [![NuGet Version](https://img.shields.io/nuget/v/LuhnDotNet)](https://www.nuget.org/packages/LuhnDotNet) | [![Tag](https://img.shields.io/badge/LuhnDotNet-2.0.1-green.svg?logo=github&logoColor=959da5&color=2ebb4e&labelColor=2b3137)](https://github.com/shinji-san/LuhnDotNet/tree/v2.0.1) | .NET 10, .NET 11, Standard 2.0, Standard 2.1, FX 4.7.2, FX 4.8, FX 4.8.1 |
 
 ## Install LuhnDotNet package
 
