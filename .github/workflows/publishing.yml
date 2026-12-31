@@ -224,8 +224,8 @@ jobs:
   # Builds, packs and pushes the library alone. The publisher key signs the
   # release. From the moment it is decrypted, only src/LuhnDotNet.csproj is
   # built and packed, so no test and no package of the test or benchmark
-  # projects runs on the machine that holds the key. Restore and the README
-  # step come before the decryption because they do not need the key.
+  # projects runs on the machine that holds the key. Restore comes before
+  # the decryption because it does not need the key.
   publish:
 
     needs: [verify-tag, test-windows, test]
@@ -257,11 +257,6 @@ jobs:
 
     - name: Remove obsolete NuGet packages
       run: rm -f src/bin/Release/LuhnDotNet*.nupk
-
-    - name: Prepare README.md for NuGet package
-      run: |
-        grep -n "## Install LuhnDotNet package" README.md | cut -d: -f 1| xargs -i tail -n +{} README.md > TMP.md && sed -i '1s/^/# Setup\r\n/' TMP.md && mv -f TMP.md README.md
-        grep -n "# CLI building instructions" README.md | cut -d: -f 1| xargs -i head -n {} README.md | head -n -1 > TMP.md && mv -f TMP.md README.md
 
     - name: Decrypt large secret
       run: ./.github/secrets/decrypt_publisher_snk.sh
