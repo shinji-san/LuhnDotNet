@@ -13,7 +13,7 @@
         <PackageIcon>icon.png</PackageIcon>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <!-- Description also becomes the description of the package and of the assemblies. -->
-        <Description>An C# implementation of the Luhn algorithm and other check digit algorithms.</Description>
+        <Description>A C# implementation of the Luhn algorithm and other check digit algorithms.</Description>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageTags>luhn;luhn-algorithm;mod11;mod11-algorithm;damm;damm-algorithm</PackageTags>
         <PackageProjectUrl>https://sebastian-walther.de/LuhnDotNet/README.html</PackageProjectUrl>
