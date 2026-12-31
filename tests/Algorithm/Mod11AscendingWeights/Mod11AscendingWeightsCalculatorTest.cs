@@ -98,4 +98,32 @@ public class Mod11AscendingWeightsCalculatorTest
     {
         Assert.Throws<InvalidCharacterException>(() => (null as string).ComputeMod11Number());
     }
+
+    [Theory(DisplayName = "Computes Mod11 check digit for numbers whose weighted sum exceeds 32 bits")]
+    [InlineData(30893, '3')]
+    [InlineData(30894, '2')]
+    [InlineData(30895, 'X')]
+    [InlineData(100000, '0')]
+    [InlineData(1000000, '9')]
+    public void ComputeMod11CheckDigit_LongNumber_ReturnsExpectedDigit(int length, char expectedCheckDigit)
+    {
+        // The weighted sum of 30894 nines is the first that does not fit into 32 bits.
+        string number = new string('9', length);
+
+        Assert.Equal(expectedCheckDigit, number.ComputeMod11CheckDigit());
+#if NET8_0_OR_GREATER
+        Assert.Equal(expectedCheckDigit, number.AsSpan().ComputeMod11CheckDigit());
+#endif
+    }
+
+    [Theory(DisplayName = "A digit at a position that is a multiple of 11 does not change the Mod11 check digit")]
+    [InlineData("12345678901", "12345678909")]
+    [InlineData("1234567890123456789012", "1234567890123456789019")]
+    public void ComputeMod11CheckDigit_DigitAtMultipleOfEleven_DoesNotChangeCheckDigit(string number, string numberWithOtherDigit)
+    {
+        Assert.Equal(number.ComputeMod11CheckDigit(), numberWithOtherDigit.ComputeMod11CheckDigit());
+#if NET8_0_OR_GREATER
+        Assert.Equal(number.AsSpan().ComputeMod11CheckDigit(), numberWithOtherDigit.AsSpan().ComputeMod11CheckDigit());
+#endif
+    }
 }

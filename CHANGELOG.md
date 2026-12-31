@@ -66,6 +66,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `NullReferenceException`.
 - Seven of the README examples did not compile: the ones that call `AlphaNumericToNumeric` or `RemoveSeparators`
   lacked `using LuhnDotNet.Extensions;`.
+- `ComputeMod11CheckDigit`, `ComputeMod11Number`, `IsValidMod11Number` and `IsValidMod11CheckDigit` could return a
+  wrong result for numbers of 30,894 or more digits, because the weighted sum overflowed 32 bits. For 30,894
+  nines the check digit was `9` instead of `2`.
 
 ### Security
 - Exception messages no longer contain the number that was passed in. A mistyped card number ended up in every log

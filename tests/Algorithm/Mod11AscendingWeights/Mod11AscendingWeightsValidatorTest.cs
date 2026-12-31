@@ -65,6 +65,9 @@ public class Mod11AscendingWeightsValidatorTest
     [InlineData("93-86954-21-4", true)]
     [InlineData("0-943396-04-2", true)]
     [InlineData("0-9752298-0-X", true)]
+    [InlineData("0-7475-5100-6", true)]
+    [InlineData("3-446-19313-8", true)]
+    [InlineData("3-608-93037-X", true)]
     [InlineData("99991-58-10-7", false)]
     [InlineData("9971-5-0210-1", false)]
     [InlineData("970-425-059-0", false)]
@@ -233,6 +236,25 @@ public class Mod11AscendingWeightsValidatorTest
         Assert.Throws<InvalidCharacterException>(() => checkDigit.IsValidMod11CheckDigit(number));
 #if NET8_0_OR_GREATER
         Assert.Throws<InvalidCharacterException>(() => checkDigit.IsValidMod11CheckDigit(number.AsSpan()));
+#endif
+    }
+
+    [Theory(DisplayName = "Validates Mod11 numbers whose weighted sum exceeds 32 bits")]
+    [InlineData(30894, '2', true)]
+    [InlineData(30894, '9', false)]
+    [InlineData(100000, '0', true)]
+    [InlineData(100000, '4', false)]
+    public void IsValidMod11Number_LongNumber_ReturnsExpectedResult(int length, char checkDigit, bool isValid)
+    {
+        // The false cases use the check digit that the overflowing 32-bit sum produced.
+        string number = new string('9', length);
+        string numberWithCheckDigit = number + checkDigit;
+
+        Assert.Equal(isValid, numberWithCheckDigit.IsValidMod11Number());
+        Assert.Equal(isValid, checkDigit.IsValidMod11CheckDigit(number));
+#if NET8_0_OR_GREATER
+        Assert.Equal(isValid, numberWithCheckDigit.AsSpan().IsValidMod11Number());
+        Assert.Equal(isValid, checkDigit.IsValidMod11CheckDigit(number.AsSpan()));
 #endif
     }
 }

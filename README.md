@@ -252,6 +252,9 @@ namespace Example8
 ```
 ## Modulo 11 Algorithm with ascending weights
 This implementation uses sum modulo 11 as a direct remainder and can't be used for ISSN.
+
+The weight of a digit is its position in the number. A digit at a position that is a multiple of 11 does not change the check digit, so the check digit protects every digit only for numbers of up to 10 digits plus the check digit, such as PZN and ISBN-10.
+
 ### Compute the Modulo 11 check digit
 ```csharp
 using System;

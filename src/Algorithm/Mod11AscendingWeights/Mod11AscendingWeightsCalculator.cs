@@ -44,6 +44,11 @@ using System.Globalization;
 /// <summary>
 /// Provides functionality to compute Modulus 11 (Mod11) check digits and numbers with ascending weights.
 /// </summary>
+/// <remarks>
+/// The weight of a digit is its position in the number, counted from 1. A digit at a position that is a
+/// multiple of 11 has a weight that is divisible by 11 and does not change the check digit. A number of
+/// 11 or more digits has such a digit, and the check digit does not detect an error in it.
+/// </remarks>
 public static class Mod11AscendingWeightsCalculator
 {
 #if NET8_0_OR_GREATER
