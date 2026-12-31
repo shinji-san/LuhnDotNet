@@ -40,6 +40,11 @@ using System;
 /// Provides static methods for validating numbers with Mod-11 check digits,
 /// using ascending weights in the calculation process.
 /// </summary>
+/// <remarks>
+/// The weight of a digit is its position in the number, counted from 1; the check digit has no weight.
+/// A digit at a position that is a multiple of 11 has a weight that is divisible by 11 and does not change
+/// the check digit. A number of 12 or more characters has such a digit and stays valid when it is wrong.
+/// </remarks>
 public static class Mod11AscendingWeightsValidator
 {
     /// <summary>

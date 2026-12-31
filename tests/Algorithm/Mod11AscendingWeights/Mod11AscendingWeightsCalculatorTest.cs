@@ -115,4 +115,15 @@ public class Mod11AscendingWeightsCalculatorTest
         Assert.Equal(expectedCheckDigit, number.AsSpan().ComputeMod11CheckDigit());
 #endif
     }
+
+    [Theory(DisplayName = "A digit at a position that is a multiple of 11 does not change the Mod11 check digit")]
+    [InlineData("12345678901", "12345678909")]
+    [InlineData("1234567890123456789012", "1234567890123456789019")]
+    public void ComputeMod11CheckDigit_DigitAtMultipleOfEleven_DoesNotChangeCheckDigit(string number, string numberWithOtherDigit)
+    {
+        Assert.Equal(number.ComputeMod11CheckDigit(), numberWithOtherDigit.ComputeMod11CheckDigit());
+#if NET8_0_OR_GREATER
+        Assert.Equal(number.AsSpan().ComputeMod11CheckDigit(), numberWithOtherDigit.AsSpan().ComputeMod11CheckDigit());
+#endif
+    }
 }
