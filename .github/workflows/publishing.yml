@@ -9,8 +9,6 @@ on:
     # visibly instead of skipping the release silently.
     tags:
     - 'v[0-9]+.[0-9]+.[0-9]+*'
-    paths-ignore:
-    - '**.md'
 
 # Keep a tag from racing itself: a re-pushed tag or a re-run queues behind the run
 # already publishing that version instead of pushing it twice at once. Never cancel in
@@ -224,8 +222,8 @@ jobs:
   # Builds, packs and pushes the library alone. The publisher key signs the
   # release. From the moment it is decrypted, only src/LuhnDotNet.csproj is
   # built and packed, so no test and no package of the test or benchmark
-  # projects runs on the machine that holds the key. Restore and the README
-  # step come before the decryption because they do not need the key.
+  # projects runs on the machine that holds the key. Restore comes before
+  # the decryption because it does not need the key.
   publish:
 
     needs: [verify-tag, test-windows, test]
@@ -256,12 +254,7 @@ jobs:
       run: dotnet restore src/LuhnDotNet.csproj
 
     - name: Remove obsolete NuGet packages
-      run: rm -f src/bin/Release/LuhnDotNet*.nupk
-
-    - name: Prepare README.md for NuGet package
-      run: |
-        grep -n "## Install LuhnDotNet package" README.md | cut -d: -f 1| xargs -i tail -n +{} README.md > TMP.md && sed -i '1s/^/# Setup\r\n/' TMP.md && mv -f TMP.md README.md
-        grep -n "# CLI building instructions" README.md | cut -d: -f 1| xargs -i head -n {} README.md | head -n -1 > TMP.md && mv -f TMP.md README.md
+      run: rm -f src/bin/Release/LuhnDotNet*.nupkg
 
     - name: Decrypt large secret
       run: ./.github/secrets/decrypt_publisher_snk.sh
