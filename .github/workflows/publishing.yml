@@ -2,10 +2,26 @@ name: LuhnDotNet - NuGet Publishing
 
 on:
   push:
+    # Coarse gate: only tags shaped like vMAJOR.MINOR.PATCH, with anything
+    # after, start a run; v1, v1.0 or vNext never do. In this filter '+' means
+    # one or more of the preceding character. A filter cannot express SemVer,
+    # so the exact check is the first step of the verify-tag job, which fails
+    # visibly instead of skipping the release silently.
     tags:
-    - 'v*'
+    - 'v[0-9]+.[0-9]+.[0-9]+*'
     paths-ignore:
     - '**.md'
+
+# Keep a tag from racing itself: a re-pushed tag or a re-run queues behind the run
+# already publishing that version instead of pushing it twice at once. Never cancel in
+# progress, because a publish interrupted between pack and push leaves the release
+# half-done -- this is where the CI workflows differ, they do cancel.
+# Grouped per ref on purpose. A workflow-level group holds only one pending run, so a
+# third tag arriving while one publishes and another waits would cancel the waiting
+# one and that version would never be published.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 # The repository default for the workflow token is not relied on. All jobs
 # only read the sources. The package is pushed to nuget.org with its own API
@@ -14,12 +30,118 @@ permissions:
   contents: read
 
 jobs:
+  # Stops a release before anything is built when the tag and the version of
+  # the package do not belong together. Both test jobs need this job, so a
+  # wrong tag fails within a minute and the publish job never starts.
+  verify-tag:
+
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+    # The trigger filter above only gates coarsely. This is the exact check:
+    # the grammar of semver.org as an extended regular expression, without
+    # build metadata ('+...'), which a NuGet version cannot carry. It runs
+    # before the checkout, so a malformed tag fails within seconds.
+    - name: Require a SemVer release tag
+      run: |
+        semver_ere='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-((0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(\.(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*))?$'
+        if [[ ! "$GITHUB_REF_NAME" =~ $semver_ere ]]; then
+          echo "::error::Tag ${GITHUB_REF_NAME} is not a well-formed SemVer release tag (vMAJOR.MINOR.PATCH plus optional -prerelease); refusing to publish."
+          exit 1
+        fi
+        echo "Tag ${GITHUB_REF_NAME} is a well-formed SemVer release tag."
+
+    # No later step needs the git token: nothing pushes to the repository.
+    # The whole history is fetched because the next step asks whether the
+    # tagged commit is part of main.
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+        fetch-depth: 0
+
+    # A final release has to stand on main: by then the release pull request
+    # is merged. The version check below does not catch a final tag on
+    # develop, because develop carries the raised version before that merge.
+    # Pre-releases, which are the tags with a '-' suffix, are exempt: git-flow
+    # cuts alphas, betas and release candidates from develop or a release
+    # branch.
+    - name: Require a final release to be on main
+      run: |
+        set -euo pipefail
+        if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+          echo "Tag ${GITHUB_REF_NAME} is a pre-release; it may stand on any branch."
+          exit 0
+        fi
+        # The runner starts this script with 'bash -e', so the exit code has
+        # to be collected without ending the script: 1 means "not on main",
+        # anything higher means that git could not answer.
+        status=0
+        git merge-base --is-ancestor HEAD origin/main || status=$?
+        if [ "$status" -eq 0 ]; then
+          echo "Tag ${GITHUB_REF_NAME} is on main."
+        elif [ "$status" -eq 1 ]; then
+          echo "::error::Tag ${GITHUB_REF_NAME} is a final release, but its commit $(git rev-parse --short HEAD) is not part of main; refusing to publish."
+          exit 1
+        else
+          echo "::error::Could not determine whether tag ${GITHUB_REF_NAME} is on main (git exited with ${status}); refusing to publish."
+          exit 1
+        fi
+
+    # Only the SDK from global.json: this job evaluates the project and runs
+    # no test, so it does not need the .NET 10 runtime.
+    - name: Setup .NET SDK
+      uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      with:
+        global-json-file: global.json
+
+    # Guards against a tag that does not match the version that would be
+    # packed. Without it, a tag pushed without raising the version builds the
+    # previous release, and the push hits --skip-duplicate, which reports
+    # success without publishing anything.
+    - name: Verify tag matches package version
+      run: |
+        set -euo pipefail
+        tag_version="${GITHUB_REF_NAME#v}"
+        csproj_version="$(dotnet msbuild src/LuhnDotNet.csproj -getProperty:Version)"
+        release_notes="$(dotnet msbuild src/LuhnDotNet.csproj -getProperty:PackageReleaseNotes)"
+        # InformationalVersion is set by the GetAssemblyVersion target, not during
+        # evaluation, so -getProperty alone returns an empty string here. The -t: is what
+        # makes this read the value the build will actually stamp into the assembly.
+        informational_version="$(dotnet msbuild src/LuhnDotNet.csproj -t:GetAssemblyVersion -getProperty:InformationalVersion -p:TargetFramework=net10.0)"
+
+        mismatch=0
+        if [ "$csproj_version" != "$tag_version" ]; then
+          echo "::error file=src/LuhnDotNet.csproj::<Version> is '$csproj_version', but tag ${GITHUB_REF_NAME} implies '$tag_version'"
+          mismatch=1
+        fi
+        if [ "$informational_version" != "$tag_version" ]; then
+          echo "::error file=src/LuhnDotNet.csproj::AssemblyInformationalVersion is '$informational_version', but tag ${GITHUB_REF_NAME} implies '$tag_version'"
+          mismatch=1
+        fi
+        case "$release_notes" in
+          *"/blob/${GITHUB_REF_NAME}/"*) ;;
+          *)
+            echo "::error file=src/LuhnDotNet.csproj::PackageReleaseNotes does not link to tag ${GITHUB_REF_NAME}: ${release_notes}"
+            mismatch=1
+            ;;
+        esac
+
+        if [ "$mismatch" -ne 0 ]; then
+          echo "Refusing to publish: the release version is not in lockstep with the tag ${GITHUB_REF_NAME}."
+          echo "Publishing anyway would push an already-released version, which --skip-duplicate reports as success without publishing anything."
+          exit 1
+        fi
+        echo "Tag ${GITHUB_REF_NAME} matches version ${csproj_version}."
+
   # Since the .NET 11 SDK, 'dotnet test' refuses to run .NET Framework test
   # assemblies on Linux, so the net472/net48/net481 suites run here. 'needs'
   # keeps a release from publishing unless they pass on the real .NET
   # Framework, mirroring the job split in dotnetall.yml.
   test-windows:
 
+    needs: verify-tag
     runs-on: windows-2025
     timeout-minutes: 30
     env:
@@ -58,6 +180,7 @@ jobs:
   # reference run here, on a different machine than the publisher key.
   test:
 
+    needs: verify-tag
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -105,7 +228,7 @@ jobs:
   # step come before the decryption because they do not need the key.
   publish:
 
-    needs: [test-windows, test]
+    needs: [verify-tag, test-windows, test]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:

@@ -4,7 +4,6 @@
         <TargetFrameworks>netstandard2.0;netstandard2.1;net472;net48;net481;net10.0;net11.0</TargetFrameworks>
         <AssemblyOriginatorKeyFile>LuhnDotNet.snk</AssemblyOriginatorKeyFile>
         <SignAssembly>True</SignAssembly>
-        <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
         <Nullable>enable</Nullable>
         <!-- CA1510 asks for ArgumentNullException.ThrowIfNull, which does not exist on
              netstandard2.0, netstandard2.1 and .NET Framework. -->
@@ -13,16 +12,27 @@
         <PackageId>LuhnDotNet</PackageId>
         <PackageIcon>icon.png</PackageIcon>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
-        <PackageReleaseNotes>Changelog: https://github.com/shinji-san/LuhnDotNet/blob/v2.0.1/CHANGELOG.md</PackageReleaseNotes>
-        <PackageDescription>An C# implementation of the Luhn algorithm and other check digit algorithms.</PackageDescription>
+        <!-- Description also becomes the description of the package and of the assemblies. -->
+        <Description>A C# implementation of the Luhn algorithm and other check digit algorithms.</Description>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageTags>luhn;luhn-algorithm;mod11;mod11-algorithm;damm;damm-algorithm</PackageTags>
         <PackageProjectUrl>https://sebastian-walther.de/LuhnDotNet/README.html</PackageProjectUrl>
         <RepositoryUrl>https://github.com/shinji-san/LuhnDotNet</RepositoryUrl>
         <RepositoryType>git</RepositoryType>
         <Version>2.0.1</Version>
+        <!-- The release notes link to the tag of this version. The property has to stand below
+             Version: MSBuild evaluates properties in file order. -->
+        <PackageReleaseNotes>Changelog: https://github.com/shinji-san/LuhnDotNet/blob/v$(Version)/CHANGELOG.md</PackageReleaseNotes>
         <Authors>Sebastian Walther</Authors>
-        <Company>Private Person</Company>
+        <Company>Sebastian Walther</Company>
+        <AssemblyTitle>Luhn Algorithm .Net</AssemblyTitle>
+        <Copyright>Copyright ©  2025</Copyright>
+        <NeutralLanguage>en</NeutralLanguage>
+        <!-- AssemblyVersion, FileVersion and InformationalVersion derive from Version, so the
+             version is written down once. The SDK appends '+<commit sha>' to the informational
+             version by default. Without it, the value in the assembly equals Version, and that
+             is what the tag check in publishing.yml compares. -->
+        <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <PublishRepositoryUrl>true</PublishRepositoryUrl>
         <IncludeSymbols>true</IncludeSymbols>
