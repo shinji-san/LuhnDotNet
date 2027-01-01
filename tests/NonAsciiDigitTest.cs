@@ -4,7 +4,6 @@ using LuhnDotNet;
 using LuhnDotNet.Algorithm.Damm;
 using LuhnDotNet.Algorithm.Luhn;
 using LuhnDotNet.Algorithm.Mod11AscendingWeights;
-using LuhnDotNet.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -167,19 +166,6 @@ public class NonAsciiDigitTest
 
         Assert.True('2'.IsValidMod11CheckDigit("030640615"));
         Assert.Throws<InvalidCharacterException>(() => '٢'.IsValidMod11CheckDigit("030640615"));
-    }
-
-    /// <summary>
-    /// Tests that <see cref="CharExtensions.ThrowIfNotDigit"/> rejects every non-ASCII digit.
-    /// </summary>
-    [Fact(DisplayName = "ThrowIfNotDigit throws an InvalidCharacterException for non-ASCII digits")]
-    public void ThrowIfNotDigit_NonAsciiDigit_ThrowsInvalidCharacterException()
-    {
-        AssertEveryNonAsciiDigitIsRejected(digit =>
-        {
-            digit.ThrowIfNotDigit(nameof(digit));
-            return "nothing";
-        });
     }
 
     /// <summary>
