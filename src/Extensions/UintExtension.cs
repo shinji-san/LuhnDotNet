@@ -38,7 +38,7 @@ using System;
 /// <summary>
 /// Provides extension methods for unsigned integer types.
 /// </summary>
-public static class UintExtension
+internal static class UintExtension
 {
     /// <summary>
     /// Converts an unsigned integer representing a single digit into its corresponding character.

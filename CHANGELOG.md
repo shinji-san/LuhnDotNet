@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   .NET 10 or later, or use the `string` overloads.
 - Target frameworks `net462`, `net47` and `net471`. Projects on .NET Framework 4.6.2 to 4.7.1 now resolve the
   `netstandard2.0` asset, which behaves as before.
+- **Breaking:** The class `UintExtension` is no longer public. It never had a public member.
 
 ### Fixed
 - `AlphaNumericToNumeric` (`string` and `ReadOnlySpan<char>`) no longer depends on the current culture. Under
