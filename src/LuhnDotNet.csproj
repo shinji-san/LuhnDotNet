@@ -41,6 +41,12 @@
              is what the tag check in publishing.yml compares. -->
         <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <!-- Compares the public API of the builds in the package on every pack: what one target
+             framework offers, every compatible one has to offer as well. The comparison with the
+             last release (PackageValidationBaselineVersion) is not switched on. Against 2.0.1 it
+             reports the intended breaking changes of 3.0.0, and a build with the repository key
+             differs from a release in the public key token. -->
+        <EnablePackageValidation>true</EnablePackageValidation>
         <PublishRepositoryUrl>true</PublishRepositoryUrl>
         <IncludeSymbols>true</IncludeSymbols>
         <SymbolPackageFormat>snupkg</SymbolPackageFormat>
