@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   every release, so an application on .NET Framework that got the strong-named assembly in two versions through its
   dependencies needed a binding redirect. The file version and the informational version still carry the full
   version.
+- `IsValidMod11Number` and `IsValidMod11CheckDigit` accept a lower case `x` as the check digit and treat it like
+  `X`. They threw an `InvalidCharacterException` before, so an ISBN-10 such as `0-8044-2957-x` had to be upper-cased
+  first. `ComputeMod11CheckDigit` and `ComputeMod11Number` still return `X`.
 
 ### Removed
 - **Breaking:** Target frameworks `net8.0` and `net9.0`, which reached end of support on 2026-11-10. Projects on
@@ -65,8 +68,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The `ParamName` of the `InvalidCharacterException` for an invalid number is now the name of the parameter of the
   called method. It was always `number`, also where the parameter is named `luhnNumber`, `dammNumber` or
   `numberWithCheckDigit`.
-- The message for an invalid Mod 11 check digit had its words in the wrong order: `The check x digit must be a
-  digit (0-9) or 'X'.` It now reads `The check digit 'x' must be a digit (0-9) or 'X'.`
+- The message for an invalid Mod 11 check digit had its words in the wrong order: `The check A digit must be a
+  digit (0-9) or 'X'.` It now reads `The check digit 'A' must be a digit (0-9), 'X' or 'x'.`
 - Converting `null` to an `AntisymmetricQuasiGroup` throws an `ArgumentNullException` instead of a
   `NullReferenceException`.
 - Passing `null` as `antisymmetricQuasiGroup` to a Damm method throws an `ArgumentNullException` instead of a

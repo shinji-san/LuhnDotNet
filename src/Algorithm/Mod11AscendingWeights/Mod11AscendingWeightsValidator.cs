@@ -44,6 +44,7 @@ using System;
 /// The weight of a digit is its position in the number, counted from 1; the check digit has no weight.
 /// A digit at a position that is a multiple of 11 has a weight that is divisible by 11 and does not change
 /// the check digit. A number of 12 or more characters has such a digit and stays valid when it is wrong.
+/// The check digit for a remainder of 10 is 'X'. A lower case 'x' is validated like 'X'.
 /// </remarks>
 public static class Mod11AscendingWeightsValidator
 {
@@ -62,7 +63,7 @@ public static class Mod11AscendingWeightsValidator
     /// What the last character of a Mod-11 number has to be. It completes the message of the exception that is
     /// thrown for another character.
     /// </summary>
-    private const string CheckDigitDescription = "a Mod-11 check digit ('0' to '9' or 'X')";
+    private const string CheckDigitDescription = "a Mod-11 check digit ('0' to '9', 'X' or 'x')";
 
 #if NET8_0_OR_GREATER
     /// <summary>
@@ -78,7 +79,7 @@ public static class Mod11AscendingWeightsValidator
     /// <exception cref="InvalidCharacterException">
     /// <paramref name="numberWithCheckDigit"/> is empty or consists only of white-space characters, has no digit
     /// in front of the check digit, contains a character other than the digits '0' to '9' in front of the check
-    /// digit, or doesn't end with a valid Mod-11 check digit ('0' to '9' or 'X').
+    /// digit, or doesn't end with a valid Mod-11 check digit ('0' to '9', 'X' or 'x').
     /// </exception>
     public static bool IsValidMod11Number(this ReadOnlySpan<char> numberWithCheckDigit)
     {
@@ -106,7 +107,7 @@ public static class Mod11AscendingWeightsValidator
     /// <exception cref="InvalidCharacterException">
     /// <paramref name="numberWithCheckDigit"/> is <see langword="null"/>, empty or consists only of white-space
     /// characters, has no digit in front of the check digit, contains a character other than the digits '0' to '9'
-    /// in front of the check digit, or doesn't end with a valid Mod-11 check digit ('0' to '9' or 'X').
+    /// in front of the check digit, or doesn't end with a valid Mod-11 check digit ('0' to '9', 'X' or 'x').
     /// </exception>
     public static bool IsValidMod11Number(this string numberWithCheckDigit)
     {
@@ -138,14 +139,15 @@ public static class Mod11AscendingWeightsValidator
     /// otherwise, <see langword="false" />.
     /// </returns>
     /// <exception cref="InvalidCharacterException">
-    /// <paramref name="checkDigit"/> is neither one of the digits '0' to '9' nor 'X', or <paramref name="number"/>
-    /// is empty, consists only of white-space characters or contains a character other than the digits '0' to '9'.
+    /// <paramref name="checkDigit"/> is neither one of the digits '0' to '9' nor 'X' or 'x', or
+    /// <paramref name="number"/> is empty, consists only of white-space characters or contains a character other
+    /// than the digits '0' to '9'.
     /// </exception>
     public static bool IsValidMod11CheckDigit(this char checkDigit, ReadOnlySpan<char> number)
     {
-        if (!checkDigit.IsAsciiDigit() && checkDigit != Mod11AscendingWeightsAlgorithm.SpecialCheckDigitCharacter)
+        if (!checkDigit.IsAsciiDigit() && !checkDigit.IsSpecialCheckDigit())
         {
-            throw new InvalidCharacterException($"The check digit '{checkDigit}' must be a digit (0-9) or 'X'.", nameof(checkDigit));
+            throw new InvalidCharacterException($"The check digit '{checkDigit}' must be a digit (0-9), 'X' or 'x'.", nameof(checkDigit));
         }
 
         var trimmedNumber = number.ValidateAndTrimNumber(nameof(number));
@@ -168,18 +170,18 @@ public static class Mod11AscendingWeightsValidator
     /// otherwise, <see langword="false" />.
     /// </returns>
     /// <exception cref="InvalidCharacterException">
-    /// <paramref name="checkDigit"/> is neither one of the digits '0' to '9' nor 'X', or <paramref name="number"/>
-    /// is <see langword="null"/>, empty, consists only of white-space characters or contains a character other than
-    /// the digits '0' to '9'.
+    /// <paramref name="checkDigit"/> is neither one of the digits '0' to '9' nor 'X' or 'x', or
+    /// <paramref name="number"/> is <see langword="null"/>, empty, consists only of white-space characters or
+    /// contains a character other than the digits '0' to '9'.
     /// </exception>
     public static bool IsValidMod11CheckDigit(this char checkDigit, string number)
     {
 #if NET8_0_OR_GREATER
         return checkDigit.IsValidMod11CheckDigit(number.AsSpan());
 #else
-        if (!checkDigit.IsAsciiDigit() && checkDigit != Mod11AscendingWeightsAlgorithm.SpecialCheckDigitCharacter)
+        if (!checkDigit.IsAsciiDigit() && !checkDigit.IsSpecialCheckDigit())
         {
-            throw new InvalidCharacterException($"The check digit '{checkDigit}' must be a digit (0-9) or 'X'.", nameof(checkDigit));
+            throw new InvalidCharacterException($"The check digit '{checkDigit}' must be a digit (0-9), 'X' or 'x'.", nameof(checkDigit));
         }
 
         var mod11Number = $"{number.ValidateAndTrimNumber(nameof(number))}{checkDigit}";
@@ -196,11 +198,24 @@ public static class Mod11AscendingWeightsValidator
     /// </param>
     /// <returns>
     /// The unsigned numeric value of the character if it is a digit (0-9), or the numeric value 10 if the character matches
-    /// the special check digit character ('X') in the Modulus 11 algorithm.
+    /// the special check digit character ('X' or 'x') in the Modulus 11 algorithm.
     /// </returns>
     private static uint ToUnsignedDigitOrSpecialValue(this char character)
     {
-        return character == Mod11AscendingWeightsAlgorithm.SpecialCheckDigitCharacter ? Mod11AscendingWeightsAlgorithm.SpecialCheckDigitValue : character.ToUnsignedIntegerDigit();
+        return character.IsSpecialCheckDigit() ? Mod11AscendingWeightsAlgorithm.SpecialCheckDigitValue : character.ToUnsignedIntegerDigit();
+    }
+
+    /// <summary>
+    /// Determines whether a character is the special check digit character, in upper case or in lower case.
+    /// </summary>
+    /// <param name="character">The character to check.</param>
+    /// <returns>
+    /// <see langword="true" /> if <paramref name="character"/> is 'X' or 'x'; otherwise, <see langword="false" />.
+    /// </returns>
+    private static bool IsSpecialCheckDigit(this char character)
+    {
+        return character is Mod11AscendingWeightsAlgorithm.SpecialCheckDigitCharacter
+            or Mod11AscendingWeightsAlgorithm.LowerCaseSpecialCheckDigitCharacter;
     }
 
     /// <summary>
@@ -242,7 +257,7 @@ public static class Mod11AscendingWeightsValidator
                 paramName);
         }
 
-        if (trimmedNumber[^1] != Mod11AscendingWeightsAlgorithm.SpecialCheckDigitCharacter && !trimmedNumber[^1].IsAsciiDigit())
+        if (!trimmedNumber[^1].IsSpecialCheckDigit() && !trimmedNumber[^1].IsAsciiDigit())
         {
             throw InvalidCharacterException.ForCharacter(
                 trimmedNumber[^1],
@@ -277,7 +292,7 @@ public static class Mod11AscendingWeightsValidator
         }
 
         char checkDigit = trimmedNumber[trimmedNumber.Length - 1];
-        if (checkDigit != Mod11AscendingWeightsAlgorithm.SpecialCheckDigitCharacter && !checkDigit.IsAsciiDigit())
+        if (!checkDigit.IsSpecialCheckDigit() && !checkDigit.IsAsciiDigit())
         {
             throw InvalidCharacterException.ForCharacter(
                 checkDigit,
