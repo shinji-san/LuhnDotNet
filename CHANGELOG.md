@@ -30,6 +30,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   .NET 10 or later, or use the `string` overloads.
 - Target frameworks `net462`, `net47` and `net471`. Projects on .NET Framework 4.6.2 to 4.7.1 now resolve the
   `netstandard2.0` asset, which behaves as before.
+- **Breaking:** The class `UintExtension` is no longer public. It never had a public member.
+- **Breaking:** The class `CharExtensions` and its method `ThrowIfNotDigit` are no longer public. The method is a
+  guard of the validators, not a check digit function, and it showed up on every `char` for code that imports
+  `LuhnDotNet.Extensions`. Check a character with `c is >= '0' and <= '9'` instead.
 
 ### Fixed
 - `AlphaNumericToNumeric` (`string` and `ReadOnlySpan<char>`) no longer depends on the current culture. Under
@@ -45,7 +49,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   On `netstandard2.0`, `netstandard2.1` and .NET Framework the whole Luhn and Mod 11 API silently computed with these
   characters, and the Damm API threw an `IndexOutOfRangeException`. All methods now throw an
   `InvalidCharacterException` on every target framework.
-- `CharExtensions.ThrowIfNotDigit` now throws for digits outside the ASCII range, as its documentation states.
 - `IsValidMod11Number` threw an `ArgumentOutOfRangeException` for empty or white-space input and, on
   `netstandard2.0`, `netstandard2.1` and .NET Framework, a `NullReferenceException` for `null`. It now throws an
   `InvalidCharacterException`, like the Luhn and Damm validators.

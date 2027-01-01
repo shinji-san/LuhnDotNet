@@ -42,7 +42,7 @@ using System.Runtime.CompilerServices;
 /// <summary>
 /// Provides extension methods for character-related functionality.
 /// </summary>
-public static class CharExtensions
+internal static class CharExtensions
 {
     /// <summary>
     /// The bit in which an ASCII upper case letter differs from its lower case counterpart
@@ -59,7 +59,7 @@ public static class CharExtensions
     /// <exception cref="InvalidCharacterException">
     /// Thrown when the character is not a digit (between '0' and '9').
     /// </exception>
-    public static void ThrowIfNotDigit(this char c, [CallerArgumentExpression(nameof(c))] string? paramName = null)
+    internal static void ThrowIfNotDigit(this char c, [CallerArgumentExpression(nameof(c))] string? paramName = null)
 #else
     /// <summary>
     /// Verifies if the specified character is a numeric digit (between '0' and '9').
@@ -68,7 +68,7 @@ public static class CharExtensions
     /// <param name="c">The character to check.</param>
     /// <param name="paramName">The name of the parameter being validated., used for exception messages.</param>
     /// <exception cref="InvalidCharacterException">Thrown if the specified character is not a numeric digit.</exception>
-    public static void ThrowIfNotDigit(this char c, string? paramName)
+    internal static void ThrowIfNotDigit(this char c, string? paramName)
 #endif
     {
         if (c.IsAsciiDigit())
