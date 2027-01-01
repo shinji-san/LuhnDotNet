@@ -23,6 +23,13 @@
         <!-- The release notes link to the tag of this version. The property has to stand below
              Version: MSBuild evaluates properties in file order. -->
         <PackageReleaseNotes>Changelog: https://github.com/shinji-san/LuhnDotNet/blob/v$(Version)/CHANGELOG.md</PackageReleaseNotes>
+        <!-- The assembly version names only the major version. .NET Framework loads a strong-named
+             assembly only in the exact version a caller was built against, so a version that
+             changed with every release would need a binding redirect for each one. The file
+             version keeps the full version; without the property it follows the assembly version.
+             Both have to stand below Version, like the release notes. -->
+        <AssemblyVersion>$(Version.Split('.')[0]).0.0.0</AssemblyVersion>
+        <FileVersion>$(Version.Split('-')[0]).0</FileVersion>
         <Authors>Sebastian Walther</Authors>
         <Company>Sebastian Walther</Company>
         <AssemblyTitle>Luhn Algorithm .Net</AssemblyTitle>
