@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `AntisymmetricQuasiGroup` keeps its own copy of the table. Changing a `uint[,]` array after the conversion no
   longer changes the check digits. Every conversion checks and copies the table, so convert a table once and reuse
   the instance instead of passing the array to every call. The class is sealed.
+- The assembly version names only the major version: it is `3.0.0.0` for every 3.x release. It used to change with
+  every release, so an application on .NET Framework that got the strong-named assembly in two versions through its
+  dependencies needed a binding redirect. The file version and the informational version still carry the full
+  version.
 
 ### Removed
 - **Breaking:** Target frameworks `net8.0` and `net9.0`, which reached end of support on 2026-11-10. Projects on
