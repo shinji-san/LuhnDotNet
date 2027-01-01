@@ -340,6 +340,9 @@ namespace Example12
 ```
 ### Validate PZN with Modulo 11
 The `LuhnDotNet` library can also be used to validate a Pharmazentralnummer (PZN), which is a unique identifier for pharmaceuticals in Germany. The PZN is a 8-digit number, and the last digit is a check digit calculated using the Modulo 11 algorithm.
+
+The check digit of a PZN is always a digit. If the remainder is 10, the IFA does not use the digit sequence as a PZN (see [Check Digit Calculations of PZN, PPN and Basic UDI-DI](https://www.ifaffm.de/mandanten/1/documents/04_ifa_coding_system/IFA-Info_Check_Digit_Calculations_PZN_PPN_UDI_EN.pdf)). The algorithm writes that remainder as `X`, so `IsValidMod11Number` also returns `true` for a number such as `0000003X`. To validate a PZN, also check that it has eight characters and that the last one is a digit.
+
 Here is an example of how to validate a PZN using the `LuhnDotNet` library:
 
 ```csharp
@@ -384,6 +387,9 @@ namespace Example14
 ```
 ### Compute PZN Check Digit with Modulo 11
 The `LuhnDotNet` library can be used to compute the check digit of a Pharmazentralnummer (PZN) using the Modulo 11 algorithm. The PZN is a unique identifier for pharmaceuticals in Germany and Austria, and the last digit is a check digit calculated using the Modulo 11 algorithm.
+
+If the result is `X`, the remainder is 10. The IFA does not use such a digit sequence as a PZN.
+
 Here is an example of how to compute the check digit of a PZN using the `LuhnDotNet` library:
 
 ```csharp
@@ -407,6 +413,9 @@ namespace Example15
 ```
 ### Compute PZN Number with Modulo 11
 The `LuhnDotNet` library can be used to compute the complete Pharmazentralnummer (PZN) using the Modulo 11 algorithm. The PZN is a unique identifier for pharmaceuticals in Germany and Austria, and the last digit is a check digit calculated using the Modulo 11 algorithm.
+
+If the computed number ends in `X`, the remainder is 10. The IFA does not use such a digit sequence as a PZN.
+
 Here is an example of how to compute the complete PZN using the `LuhnDotNet` library:
 
 ```csharp
