@@ -255,6 +255,8 @@ This implementation uses sum modulo 11 as a direct remainder and can't be used f
 
 The weight of a digit is its position in the number. A digit at a position that is a multiple of 11 does not change the check digit, so the check digit protects every digit only for numbers of up to 10 digits plus the check digit, such as PZN and ISBN-10.
 
+A remainder of 10 gives the check digit `X`. The validation methods also accept a lower case `x`; the computation methods always return `X`.
+
 ### Compute the Modulo 11 check digit
 ```csharp
 using System;

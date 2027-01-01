@@ -61,6 +61,7 @@ public class Mod11AscendingWeightsValidatorTest
     [InlineData("1-84356-028-3", true)]
     [InlineData("0-684-84328-5", true)]
     [InlineData("0-8044-2957-X", true)]
+    [InlineData("0-8044-2957-x", true)]
     [InlineData("0-85131-041-9", true)]
     [InlineData("93-86954-21-4", true)]
     [InlineData("0-943396-04-2", true)]
@@ -76,6 +77,7 @@ public class Mod11AscendingWeightsValidatorTest
     [InlineData("1-48356-028-3", false)]
     [InlineData("0-684-84328-4", false)]
     [InlineData("0-8044-3957-X", false)]
+    [InlineData("0-8044-3957-x", false)]
     [InlineData("0-85311-041-9", false)]
     [InlineData("94-86953-21-4", false)]
     [InlineData("0-943396-40-2", false)]
@@ -108,6 +110,27 @@ public class Mod11AscendingWeightsValidatorTest
 #endif
     }
 
+    [Theory(DisplayName = "Treats a lower case 'x' as the Mod11 check digit 'X'")]
+    [InlineData("080442957", true)]
+    [InlineData("097522980", true)]
+    [InlineData("360893037", true)]
+    [InlineData("0000003", true)]
+    [InlineData("12345678901", true)]
+    [InlineData("080443957", false)]
+    [InlineData("030640615", false)]
+    [InlineData("0000004", false)]
+    [InlineData("1", false)]
+    public void IsValidMod11_LowerCaseX_AnswersLikeUpperCaseX(string number, bool isValid)
+    {
+        Assert.Equal(isValid, (number + 'X').IsValidMod11Number());
+        Assert.Equal(isValid, (number + 'x').IsValidMod11Number());
+        Assert.Equal(isValid, 'x'.IsValidMod11CheckDigit(number));
+#if NET8_0_OR_GREATER
+        Assert.Equal(isValid, (number + 'x').AsSpan().IsValidMod11Number());
+        Assert.Equal(isValid, 'x'.IsValidMod11CheckDigit(number.AsSpan()));
+#endif
+    }
+
     [Theory(DisplayName = "Throws for a Mod11 number that is null, empty or white space")]
     [InlineData(null)]
     [InlineData("")]
@@ -126,6 +149,7 @@ public class Mod11AscendingWeightsValidatorTest
     [InlineData("0")]
     [InlineData("5")]
     [InlineData("X")]
+    [InlineData("x")]
     [InlineData("A")]
     [InlineData(" 0 ")]
     public void IsValidMod11Number_SingleCharacter_ThrowsInvalidCharacterException(string number)
@@ -157,7 +181,8 @@ public class Mod11AscendingWeightsValidatorTest
     [InlineData("0804 42957X")]
     [InlineData("08044295-7")]
     [InlineData("X804429570")]
-    [InlineData("080442957x")]
+    [InlineData("x804429570")]
+    [InlineData("08044x957X")]
     [InlineData("080442957A")]
     [InlineData("080442957-")]
     public void IsValidMod11Number_InvalidCharacter_ThrowsInvalidCharacterException(string number)
@@ -208,14 +233,13 @@ public class Mod11AscendingWeightsValidatorTest
 #endif
     }
 
-    [Theory(DisplayName = "Throws for a separate Mod11 check digit that is neither a digit nor 'X'")]
-    [InlineData('x')]
+    [Theory(DisplayName = "Throws for a separate Mod11 check digit that is neither a digit nor 'X' or 'x'")]
     [InlineData('A')]
     [InlineData(' ')]
     [InlineData('-')]
     public void IsValidMod11CheckDigit_InvalidCheckDigit_ThrowsInvalidCharacterException(char checkDigit)
     {
-        var expectedMessage = $"The check digit '{checkDigit}' must be a digit (0-9) or 'X'.";
+        var expectedMessage = $"The check digit '{checkDigit}' must be a digit (0-9), 'X' or 'x'.";
 
         var exception = Assert.Throws<InvalidCharacterException>(() => checkDigit.IsValidMod11CheckDigit("097522980"));
         Assert.Equal(nameof(checkDigit), exception.ParamName);
@@ -231,6 +255,7 @@ public class Mod11AscendingWeightsValidatorTest
     [InlineData("09752A980", 'X')]
     [InlineData("0975 2980", 'X')]
     [InlineData("09752298X", '0')]
+    [InlineData("09752298x", '0')]
     public void IsValidMod11CheckDigit_InvalidCharacterInNumber_ThrowsInvalidCharacterException(string number, char checkDigit)
     {
         Assert.Throws<InvalidCharacterException>(() => checkDigit.IsValidMod11CheckDigit(number));

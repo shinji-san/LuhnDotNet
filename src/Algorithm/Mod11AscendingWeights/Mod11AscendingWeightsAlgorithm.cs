@@ -55,6 +55,11 @@ internal static class Mod11AscendingWeightsAlgorithm
     internal const char SpecialCheckDigitCharacter = 'X';
 
     /// <summary>
+    /// The lower case form of <see cref="SpecialCheckDigitCharacter"/>. Validation accepts it; computation never returns it.
+    /// </summary>
+    internal const char LowerCaseSpecialCheckDigitCharacter = 'x';
+
+    /// <summary>
     /// Represents the numeric value 10 used in place of the special check digit character ('X') in the Modulus 11 algorithm.
     /// </summary>
     internal const uint SpecialCheckDigitValue = 10u;
