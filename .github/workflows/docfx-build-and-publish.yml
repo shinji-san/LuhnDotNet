@@ -1,9 +1,13 @@
 name: LuhnDotNet - Documentation
 
 on:
+  # The site is public and describes the released package. It is deployed when
+  # a release has been published, not when main changes: the start is the end
+  # of a run of the publishing workflow, which a release tag starts. The job
+  # below then checks that this run succeeded.
   workflow_run:
     workflows:
-      - LuhnDotNet - Benchmark.Net
+      - LuhnDotNet - NuGet Publishing
     types:
       - completed
   workflow_dispatch:
@@ -24,11 +28,22 @@ concurrency:
 
 jobs:
   publish-docs:
+    # After a publishing run: only if it succeeded and its tag is a final
+    # release. A pre-release tag has a '-' suffix, and its documentation does
+    # not replace the one of the last stable release. For such a run,
+    # head_branch is the name of the tag. A manual start always deploys.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      !contains(github.event.workflow_run.head_branch, '-'))
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
+      # A run that another workflow starts works on the default branch, so
+      # this checks out main. A final release tag has to be on main, which
+      # the publishing workflow verifies, so main is the released state.
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
