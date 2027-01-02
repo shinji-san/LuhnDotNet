@@ -156,7 +156,7 @@ namespace Example4
 
 The `LuhnDotNet` library can be used in combination with the `AlphaNumericToNumeric` method to validate an International Securities Identification Number (ISIN). An ISIN uniquely identifies a security, such as stocks, bonds or derivatives. It is a 12-character alphanumeric code.
 
-The `AlphaNumericToNumeric` method is used to convert the alphanumeric ISIN to a numeric string, where each letter in the input string is replaced by its decimal ASCII value minus 55. This numeric string can then be validated using the `Luhn.IsValid` method.
+The `AlphaNumericToNumeric` method is used to convert the alphanumeric ISIN to a numeric string, where each letter in the input string is replaced by its decimal ASCII value minus 55. This numeric string can then be validated using the `IsValidLuhnNumber` method.
 
 Here is an example of how to use these methods to validate an ISIN:
 
@@ -229,7 +229,7 @@ namespace Example7
 ```
 
 ### Validate credit card number with LuhnDotNet
-The `LuhnDotNet` library can be used to validate a credit card number according to the Luhn algorithm. The `IsValid` method returns `true` if the credit card number is valid, and `false` otherwise.
+The `LuhnDotNet` library can be used to validate a credit card number according to the Luhn algorithm. The `IsValidLuhnNumber` method returns `true` if the credit card number is valid, and `false` otherwise.
 
 ```csharp
 using System;
