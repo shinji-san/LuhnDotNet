@@ -7,6 +7,8 @@ The Luhn algorithm is a checksum formula used to validate identification numbers
 
 The Modulo 11 algorithm with ascending weights is another checksum formula used to validate identification numbers like PZN (Pharmazentralnummer) and ISBN-10. It works by multiplying each digit by a weight, summing the results, and calculating the check digit based on the modulo 11 of the sum.
 
+The Damm algorithm is a checksum formula that computes the check digit with a table instead of weights. It detects every single wrong digit and every swap of two adjacent digits. The check digit is always one of the digits 0 to 9.
+
 # Build & Test Status Of Default Branch
 | Status | Solution | Project Format | .NET Version |
 |---|---|---|---|
@@ -505,6 +507,88 @@ namespace Example19
             string isbn = "3-598-21508-8";
             bool isValid = isbn.RemoveSeparators().IsValidMod11Number();
             Console.WriteLine($"The ISBN-10 {isbn} is valid: {isValid}");
+        }
+    }
+}
+```
+
+## Damm Algorithm
+The Damm algorithm looks up every digit of a number in a table. The table is a weakly totally antisymmetric quasigroup of order 10. A number with its check digit is valid if the lookup ends with 0.
+
+Every Damm method has an overload with an `AntisymmetricQuasiGroup` parameter for a table of your own. The other overloads use a default table.
+
+### Compute the Damm check digit
+```csharp
+using System;
+using LuhnDotNet.Algorithm.Damm;
+
+namespace Example20
+{
+    public class Program
+    {
+        public static void Main(string[] args)
+        {
+            var checkDigit = "572".ComputeDammCheckDigit();
+            //// Must be 4
+            Console.WriteLine(checkDigit);
+        }
+    }
+}
+```
+
+### Compute the Damm number
+```csharp
+using System;
+using LuhnDotNet.Algorithm.Damm;
+
+namespace Example21
+{
+    public class Program
+    {
+        public static void Main(string[] args)
+        {
+            var dammNumber = "572".ComputeDammNumber();
+            //// Must be 5724
+            Console.WriteLine(dammNumber);
+        }
+    }
+}
+```
+
+### Validate Damm number
+```csharp
+using System;
+using LuhnDotNet.Algorithm.Damm;
+
+namespace Example22
+{
+    public class Program
+    {
+        public static void Main(string[] args)
+        {
+            var isValid = "5724".IsValidDammNumber();
+            //// Must be 'true'
+            Console.WriteLine(isValid);
+        }
+    }
+}
+```
+
+### Validate number and corresponding Damm check digit
+```csharp
+using System;
+using LuhnDotNet.Algorithm.Damm;
+
+namespace Example23
+{
+    public class Program
+    {
+        public static void Main(string[] args)
+        {
+            char checkDigit = '4';
+            var isValid = checkDigit.IsValidDammCheckDigit("572");
+            //// Must be 'true'
+            Console.WriteLine(isValid);
         }
     }
 }
