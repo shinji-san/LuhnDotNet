@@ -690,6 +690,7 @@ The package has `ReadOnlySpan<char>` overloads for .NET 10 and .NET 11. A `ReadO
 
 # CLI building instructions
 For the following instructions, please make sure that you are connected to the internet. If necessary, NuGet will try to restore the [xUnit](https://xunit.net/) packages.
+The build requires the .NET SDK that `global.json` names. The tests with `--framework net10.0` also require the .NET 10 runtime.
 ## Using dotnet to build for .NET 10, .NET 11 and .NET FX 4.x
 Use one of the following solutions with `dotnet` to build [LuhnDotNet](#luhndotnet):
 * `LuhnDotNet.slnx` (all, [see table](#build--test-status-of-default-branch))
@@ -697,7 +698,9 @@ Use one of the following solutions with `dotnet` to build [LuhnDotNet](#luhndotn
 
 The syntax is:
 ```dotnetcli
-dotnet {restore|build|test} -c {Debug|Release} LuhnDotNet.slnx
+dotnet restore LuhnDotNet.slnx
+dotnet build -c {Debug|Release} LuhnDotNet.slnx
+dotnet test -c {Debug|Release} --framework {net10.0|net11.0} LuhnDotNet.slnx
 ```
 
 ### Restore NuGet packages
@@ -721,12 +724,26 @@ dotnet build -c Release --no-restore LuhnDotNet.slnx
 
 ### Test Debug configuration
 
+Name the framework. Without `--framework`, `dotnet test` also starts the tests for .NET Framework. The .NET SDK runs those tests on Windows only.
+
 ```dotnetcli
-dotnet test -c Debug --no-restore --no-build LuhnDotNet.slnx
+dotnet test -c Debug --no-restore --no-build --framework net10.0 LuhnDotNet.slnx
+dotnet test -c Debug --no-restore --no-build --framework net11.0 LuhnDotNet.slnx
 ```
 
 ### Test Release configuration
 
 ```dotnetcli
-dotnet test -c Release --no-restore --no-build LuhnDotNet.slnx
+dotnet test -c Release --no-restore --no-build --framework net10.0 LuhnDotNet.slnx
+dotnet test -c Release --no-restore --no-build --framework net11.0 LuhnDotNet.slnx
+```
+
+### Test .NET Framework on Windows
+
+Of the test projects, only `tests/LuhnDotNetTest.csproj` targets .NET Framework.
+
+```dotnetcli
+dotnet test -c Release --no-restore --no-build --framework net472 tests/LuhnDotNetTest.csproj
+dotnet test -c Release --no-restore --no-build --framework net48 tests/LuhnDotNetTest.csproj
+dotnet test -c Release --no-restore --no-build --framework net481 tests/LuhnDotNetTest.csproj
 ```
