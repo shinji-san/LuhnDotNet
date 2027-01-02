@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `AntisymmetricQuasiGroup` keeps its own copy of the table. Changing a `uint[,]` array after the conversion no
   longer changes the check digits. Every conversion checks and copies the table, so convert a table once and reuse
   the instance instead of passing the array to every call. The class is sealed.
+- **Breaking:** The indexers of `AntisymmetricQuasiGroup` throw an `ArgumentOutOfRangeException` for an index
+  outside the range 0 to 9. They threw an `IndexOutOfRangeException` before, which the .NET design guidelines
+  reserve for the runtime.
 - **Breaking:** The `string` overloads of the Luhn, Damm and Mod 11 methods throw an `ArgumentNullException` for a
   number that is `null`, as the .NET design guidelines ask for. Most of them threw an `InvalidCharacterException`
   before. On `netstandard2.0`, `netstandard2.1` and .NET Framework, `IsValidLuhnCheckDigit` and `IsValidMod11Number`

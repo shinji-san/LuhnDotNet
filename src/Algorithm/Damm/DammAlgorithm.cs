@@ -128,7 +128,7 @@ internal static class DammAlgorithm
         var interimDigit = 0u;
         foreach (var digit in number)
         {
-            interimDigit = antisymmetricQuasiGroup[interimDigit, digit.ToUnsignedIntegerDigit()];
+            interimDigit = antisymmetricQuasiGroup.ValueAt(interimDigit, digit.ToUnsignedIntegerDigit());
         }
 
         return interimDigit.ToCharDigit();
