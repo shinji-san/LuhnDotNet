@@ -68,13 +68,13 @@ public static class ReadOnlySpanExtensions
     /// </summary>
     /// <param name="alphaNumeric">The alphanumeric span to be converted.</param>
     /// <returns>A numeric representation of the input span.</returns>
-    /// <exception cref="InvalidCharacterException"><paramref name="alphaNumeric"/> contains characters that
-    /// aren't letters or digits.</exception>
+    /// <exception cref="InvalidCharacterException"><paramref name="alphaNumeric"/> is empty or contains a character
+    /// that is neither a letter nor a digit.</exception>
     public static ReadOnlySpan<char> AlphaNumericToNumeric(this ReadOnlySpan<char> alphaNumeric)
     {
         if (alphaNumeric.IsEmpty)
         {
-            throw new ArgumentNullException(nameof(alphaNumeric), "The number cannot be empty.");
+            throw InvalidCharacterException.ForMissingNumber(nameof(alphaNumeric));
         }
 
         Span<char> result = new char[alphaNumeric.Length * 2];
@@ -104,14 +104,10 @@ public static class ReadOnlySpanExtensions
     /// </summary>
     /// <param name="identifier">The alphanumeric span from which separators are to be removed.</param>
     /// <returns>A span containing the input without separator characters.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="identifier"/> is null or empty.</exception>
+    /// <exception cref="InvalidCharacterException"><paramref name="identifier"/> is empty or consists only of
+    /// separators and white-space characters.</exception>
     public static ReadOnlySpan<char> RemoveSeparators(this ReadOnlySpan<char> identifier)
     {
-        if (identifier.IsEmpty)
-        {
-            throw new ArgumentNullException(nameof(identifier), "The identifier cannot be empty.");
-        }
-
         Span<char> result = new char[identifier.Length];
 
         // Define valid separators as a HashSet for O(1) lookup
@@ -125,7 +121,13 @@ public static class ReadOnlySpanExtensions
             }
         }
 
-        return result[..index];
+        ReadOnlySpan<char> withoutSeparators = result[..index];
+        if (withoutSeparators.IsWhiteSpace())
+        {
+            throw InvalidCharacterException.ForMissingIdentifier(nameof(identifier));
+        }
+
+        return withoutSeparators;
     }
 
     /// <summary>

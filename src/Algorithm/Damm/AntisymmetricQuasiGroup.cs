@@ -86,11 +86,18 @@ public sealed class AntisymmetricQuasiGroup
     /// <param name="i">The row index of the table.</param>
     /// <param name="j">The column index of the table.</param>
     /// <returns>The value at the specified row and column indices in the table.</returns>
-    /// <exception cref="IndexOutOfRangeException">
-    /// Thrown if the specified indices are out of bounds of the table.
-    /// </exception>
-    public int this[int i, int j] => (int)this.table[i, j];
-    
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="i"/> or <paramref name="j"/> is less than 0 or
+    /// greater than 9.</exception>
+    public int this[int i, int j]
+    {
+        get
+        {
+            ThrowIfOutOfRange(i, nameof(i));
+            ThrowIfOutOfRange(j, nameof(j));
+            return (int)this.table[i, j];
+        }
+    }
+
     /// <summary>
     /// Indexer that provides access to elements in the antisymmetric quasigroup table
     /// using unsigned integer indices.
@@ -98,11 +105,30 @@ public sealed class AntisymmetricQuasiGroup
     /// <param name="i">The row index of the table.</param>
     /// <param name="j">The column index of the table.</param>
     /// <returns>The value at the specified row and column indices in the table.</returns>
-    /// <exception cref="IndexOutOfRangeException">
-    /// Thrown if the specified indices are outside the valid bounds of the table.
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="i"/> or <paramref name="j"/> is greater than 9.
     /// </exception>
     [CLSCompliant(false)]
-    public uint this[uint i, uint j] => this.table[i, j];
+    public uint this[uint i, uint j]
+    {
+        get
+        {
+            ThrowIfOutOfRange(i, nameof(i));
+            ThrowIfOutOfRange(j, nameof(j));
+            return this.table[i, j];
+        }
+    }
+
+    /// <summary>
+    /// Gets the value of a cell for indices the caller knows to be in the range 0 to 9.
+    /// </summary>
+    /// <param name="row">The row index of the cell.</param>
+    /// <param name="column">The column index of the cell.</param>
+    /// <returns>The value of the cell.</returns>
+    /// <remarks>
+    /// The Damm algorithm reads one cell for every digit and passes only validated digits and values of the table.
+    /// The argument checks of the indexers would slow it down for nothing.
+    /// </remarks>
+    internal uint ValueAt(uint row, uint column) => this.table[row, column];
 
     /// <summary>
     /// Defines an implicit conversion from a two-dimensional array of unsigned integers
@@ -115,7 +141,7 @@ public sealed class AntisymmetricQuasiGroup
     [CLSCompliant(false)]
     public static implicit operator AntisymmetricQuasiGroup(uint[,] table)
     {
-        ThrowIfNull(table);
+        LuhnDotNetCore.ThrowIfNull(table, nameof(table));
         ThrowIfDimensionDiffers(table.GetLength(0) == Dimension && table.GetLength(1) == Dimension, nameof(table));
         return new AntisymmetricQuasiGroup(Copy((row, column) => table[row, column]));
     }
@@ -131,7 +157,7 @@ public sealed class AntisymmetricQuasiGroup
     [CLSCompliant(false)]
     public static implicit operator AntisymmetricQuasiGroup(uint[][] table)
     {
-        ThrowIfNull(table);
+        LuhnDotNetCore.ThrowIfNull(table, nameof(table));
         ThrowIfDimensionDiffers(table.Length == Dimension && table.All(row => row is not null && row.Length == Dimension), nameof(table));
         return new AntisymmetricQuasiGroup(Copy((row, column) => table[row][column]));
     }
@@ -146,7 +172,7 @@ public sealed class AntisymmetricQuasiGroup
     /// <exception cref="ArgumentException">Thrown if the provided table is not a valid 10x10 antisymmetric quasigroup matrix.</exception>
     public static implicit operator AntisymmetricQuasiGroup(int[,] table)
     {
-        ThrowIfNull(table);
+        LuhnDotNetCore.ThrowIfNull(table, nameof(table));
         ThrowIfDimensionDiffers(table.GetLength(0) == Dimension && table.GetLength(1) == Dimension, nameof(table));
         return new AntisymmetricQuasiGroup(Copy((row, column) => unchecked((uint)table[row, column])));
     }
@@ -162,21 +188,26 @@ public sealed class AntisymmetricQuasiGroup
     [CLSCompliant(false)]
     public static implicit operator AntisymmetricQuasiGroup(int[][] table)
     {
-        ThrowIfNull(table);
+        LuhnDotNetCore.ThrowIfNull(table, nameof(table));
         ThrowIfDimensionDiffers(table.Length == Dimension && table.All(row => row is not null && row.Length == Dimension), nameof(table));
         return new AntisymmetricQuasiGroup(Copy((row, column) => unchecked((uint)table[row][column])));
     }
 
     /// <summary>
-    /// Throws an <see cref="ArgumentNullException"/> if the table is <see langword="null"/>.
+    /// Throws an <see cref="ArgumentOutOfRangeException"/> if the index isn't one of the ten rows or columns.
     /// </summary>
-    /// <param name="table">The table to convert.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="table"/> is <see langword="null"/>.</exception>
-    private static void ThrowIfNull(Array table)
+    /// <param name="index">The row or column index to check.</param>
+    /// <param name="paramName">The name of the indexer parameter that holds the index.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is less than 0 or greater than 9.
+    /// </exception>
+    private static void ThrowIfOutOfRange(long index, string paramName)
     {
-        if (table is null)
+        if (index is < 0 or >= Dimension)
         {
-            throw new ArgumentNullException(nameof(table));
+            throw new ArgumentOutOfRangeException(
+                paramName,
+                index,
+                $"The index must be between 0 and {Dimension - 1}.");
         }
     }
 

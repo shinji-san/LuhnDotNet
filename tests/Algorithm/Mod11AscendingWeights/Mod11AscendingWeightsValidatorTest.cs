@@ -131,13 +131,12 @@ public class Mod11AscendingWeightsValidatorTest
 #endif
     }
 
-    [Theory(DisplayName = "Throws for a Mod11 number that is null, empty or white space")]
-    [InlineData(null)]
+    [Theory(DisplayName = "Throws for a Mod11 number that is empty or white space")]
     [InlineData("")]
     [InlineData(" ")]
     [InlineData("   ")]
     [InlineData("\t\r\n")]
-    public void IsValidMod11Number_NullOrBlank_ThrowsInvalidCharacterException(string number)
+    public void IsValidMod11Number_Blank_ThrowsInvalidCharacterException(string number)
     {
         Assert.Throws<InvalidCharacterException>(() => number.IsValidMod11Number());
 #if NET8_0_OR_GREATER
@@ -220,12 +219,10 @@ public class Mod11AscendingWeightsValidatorTest
     }
 
     [Theory(DisplayName = "Throws for a separate Mod11 check digit without a number")]
-    [InlineData(null, '0')]
-    [InlineData(null, '2')]
     [InlineData("", '0')]
     [InlineData("", 'X')]
     [InlineData("   ", '2')]
-    public void IsValidMod11CheckDigit_NullOrBlankNumber_ThrowsInvalidCharacterException(string number, char checkDigit)
+    public void IsValidMod11CheckDigit_BlankNumber_ThrowsInvalidCharacterException(string number, char checkDigit)
     {
         Assert.Throws<InvalidCharacterException>(() => checkDigit.IsValidMod11CheckDigit(number));
 #if NET8_0_OR_GREATER

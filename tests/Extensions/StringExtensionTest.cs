@@ -114,14 +114,29 @@ public class StringExtensionTest
     }
 
     /// <summary>
-    /// Validates that the AlphaNumericToNumeric method throws an ArgumentNullException
-    /// when passed an empty or null string input.
+    /// Tests that the AlphaNumericToNumeric method throws an ArgumentNullException for a null string.
     /// </summary>
-    [Fact(DisplayName = "Converts an empty alphanumeric string to a numeric string to throw an exception")]
-    public void AlphaNumericToNumeric_EmptyInput_ThrowsArgumentNullException()
+    [Fact(DisplayName = "Converts a null string to throw an ArgumentNullException")]
+    public void AlphaNumericToNumeric_NullInput_ThrowsArgumentNullException()
     {
-        Assert.Throws<ArgumentNullException>(() => "".AlphaNumericToNumeric());
-        Assert.Throws<ArgumentNullException>(() => ((string)null)!.AlphaNumericToNumeric());
+        var exception = Assert.Throws<ArgumentNullException>(() => ((string)null)!.AlphaNumericToNumeric());
+        Assert.Equal("alphaNumeric", exception.ParamName);
+    }
+
+    /// <summary>
+    /// Tests that the AlphaNumericToNumeric method throws an InvalidCharacterException for a string that is empty
+    /// or consists only of white space.
+    /// </summary>
+    /// <param name="input">Input string</param>
+    [Theory(DisplayName = "Converts an empty or white-space string to throw an InvalidCharacterException")]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData("   ")]
+    [InlineData("\t\r\n")]
+    public void AlphaNumericToNumeric_EmptyOrWhiteSpaceInput_ThrowsInvalidCharacterException(string input)
+    {
+        var exception = Assert.Throws<InvalidCharacterException>(() => input.AlphaNumericToNumeric());
+        Assert.Equal("alphaNumeric", exception.ParamName);
     }
 
     /// <summary>
@@ -141,13 +156,33 @@ public class StringExtensionTest
     }
 
     /// <summary>
-    /// Tests the RemoveSeparators method to ensure it throws an ArgumentNullException
-    /// when the input string is null or empty.
+    /// Tests that the RemoveSeparators method throws an ArgumentNullException for a null string.
     /// </summary>
-    [Fact(DisplayName = "Remove separators from an invalid string to throw an exception")]
-    public void RemoveSeparators_EmptyInput_ThrowsArgumentNullException()
+    [Fact(DisplayName = "Remove separators from a null string to throw an ArgumentNullException")]
+    public void RemoveSeparators_NullInput_ThrowsArgumentNullException()
     {
-        Assert.Throws<ArgumentNullException>(() => "".RemoveSeparators());
-        Assert.Throws<ArgumentNullException>(() => ((string)null)!.RemoveSeparators());
+        var exception = Assert.Throws<ArgumentNullException>(() => ((string)null)!.RemoveSeparators());
+        Assert.Equal("identifier", exception.ParamName);
+    }
+
+    /// <summary>
+    /// Tests that the RemoveSeparators method throws an InvalidCharacterException for a string that is empty or
+    /// consists only of separators and white space.
+    /// </summary>
+    /// <param name="input">Input string</param>
+    [Theory(DisplayName = "Remove separators from a string of only separators throws InvalidCharacterException")]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData("   ")]
+    [InlineData("\t\r\n")]
+    [InlineData("-")]
+    [InlineData("---")]
+    [InlineData(" - ")]
+    [InlineData(@"/\-_|,. ")]
+    [InlineData("\t-\n")]
+    public void RemoveSeparators_OnlySeparatorsOrWhiteSpace_ThrowsInvalidCharacterException(string input)
+    {
+        var exception = Assert.Throws<InvalidCharacterException>(() => input.RemoveSeparators());
+        Assert.Equal("identifier", exception.ParamName);
     }
 }

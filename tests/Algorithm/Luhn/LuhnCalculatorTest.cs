@@ -67,7 +67,6 @@ public class LuhnCalculatorTest
     public static IEnumerable<object[]> InvalidNumbers =>
         new List<object[]>
         {
-            new object[] { null },
             new object[] { string.Empty },
             new object[] { "ABC" },
             new object[] { "?11243345" },

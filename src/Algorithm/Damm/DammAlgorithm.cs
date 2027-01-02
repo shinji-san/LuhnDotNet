@@ -123,15 +123,12 @@ internal static class DammAlgorithm
     internal static char ComputeCheckDigit(this string number, AntisymmetricQuasiGroup antisymmetricQuasiGroup)
 #endif
     {
-        if (antisymmetricQuasiGroup is null)
-        {
-            throw new ArgumentNullException(nameof(antisymmetricQuasiGroup));
-        }
+        LuhnDotNetCore.ThrowIfNull(antisymmetricQuasiGroup, nameof(antisymmetricQuasiGroup));
 
         var interimDigit = 0u;
         foreach (var digit in number)
         {
-            interimDigit = antisymmetricQuasiGroup[interimDigit, digit.ToUnsignedIntegerDigit()];
+            interimDigit = antisymmetricQuasiGroup.ValueAt(interimDigit, digit.ToUnsignedIntegerDigit());
         }
 
         return interimDigit.ToCharDigit();

@@ -180,28 +180,32 @@ public class AntisymmetricQuasiGroupTest
         Assert.Equal(0u, quasiGroup[9u, 9u]);
     }
 
-    [Fact(DisplayName = "Int Indexer with invalid indices throws IndexOutOfRangeException")]
-    public void IntIndexer_WithInvalidIndices_ShouldThrowIndexOutOfRangeException()
+    [Fact(DisplayName = "Int Indexer with invalid indices throws ArgumentOutOfRangeException")]
+    public void IntIndexer_WithInvalidIndices_ShouldThrowArgumentOutOfRangeException()
     {
         // Arrange
         AntisymmetricQuasiGroup quasiGroup = IntegerQuasiGroupTable;
 
         // Act & Assert
-        Assert.Throws<IndexOutOfRangeException>(() => quasiGroup[10, 0]);
-        Assert.Throws<IndexOutOfRangeException>(() => quasiGroup[0, 10]);
-        Assert.Throws<IndexOutOfRangeException>(() => quasiGroup[-1, 0]);
-        Assert.Throws<IndexOutOfRangeException>(() => quasiGroup[0, -1]);
+        Assert.Equal("i", Assert.Throws<ArgumentOutOfRangeException>(() => quasiGroup[10, 0]).ParamName);
+        Assert.Equal("j", Assert.Throws<ArgumentOutOfRangeException>(() => quasiGroup[0, 10]).ParamName);
+        Assert.Equal("i", Assert.Throws<ArgumentOutOfRangeException>(() => quasiGroup[-1, 0]).ParamName);
+        Assert.Equal("j", Assert.Throws<ArgumentOutOfRangeException>(() => quasiGroup[0, -1]).ParamName);
+        Assert.Equal("i", Assert.Throws<ArgumentOutOfRangeException>(() => quasiGroup[int.MinValue, 0]).ParamName);
+        Assert.Equal("j", Assert.Throws<ArgumentOutOfRangeException>(() => quasiGroup[0, int.MaxValue]).ParamName);
     }
     
-    [Fact(DisplayName = "Uint Indexer with invalid indices throws IndexOutOfRangeException")]
-    public void UintIndexer_WithInvalidIndices_ShouldThrowIndexOutOfRangeException()
+    [Fact(DisplayName = "Uint Indexer with invalid indices throws ArgumentOutOfRangeException")]
+    public void UintIndexer_WithInvalidIndices_ShouldThrowArgumentOutOfRangeException()
     {
         // Arrange
         AntisymmetricQuasiGroup quasiGroup = IntegerQuasiGroupTable;
 
         // Act & Assert
-        Assert.Throws<IndexOutOfRangeException>(() => quasiGroup[10u, 0u]);
-        Assert.Throws<IndexOutOfRangeException>(() => quasiGroup[0u, 10u]);
+        Assert.Equal("i", Assert.Throws<ArgumentOutOfRangeException>(() => quasiGroup[10u, 0u]).ParamName);
+        Assert.Equal("j", Assert.Throws<ArgumentOutOfRangeException>(() => quasiGroup[0u, 10u]).ParamName);
+        Assert.Equal("i", Assert.Throws<ArgumentOutOfRangeException>(() => quasiGroup[uint.MaxValue, 0u]).ParamName);
+        Assert.Equal("j", Assert.Throws<ArgumentOutOfRangeException>(() => quasiGroup[0u, uint.MaxValue]).ParamName);
     }
 
     [Fact(DisplayName = "All values in quasi-group should be within valid range")]
