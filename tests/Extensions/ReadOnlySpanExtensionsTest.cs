@@ -109,13 +109,20 @@ public class ReadOnlySpanExtensionsTest
     }
 
     /// <summary>
-    /// Tests that the AlphaNumericToNumeric method throws an ArgumentNullException when the input is empty or null.
+    /// Tests that the AlphaNumericToNumeric method throws an InvalidCharacterException for a span that is empty or
+    /// consists only of white space.
     /// </summary>
-    [Fact(DisplayName = "Converts an empty alphanumeric ReadOnlySpan<char> to a numeric ReadOnlySpan<char> to throw an exception")]
-    public void AlphaNumericToNumeric_EmptyInput_ThrowsArgumentNullException()
+    /// <param name="input">Input string; a null string becomes an empty span</param>
+    [Theory(DisplayName = "Converts an empty or white-space ReadOnlySpan<char> to throw an InvalidCharacterException")]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData("   ")]
+    [InlineData("\t\r\n")]
+    public void AlphaNumericToNumeric_EmptyOrWhiteSpaceInput_ThrowsInvalidCharacterException(string input)
     {
-        Assert.Throws<ArgumentNullException>(() => "".AsSpan().AlphaNumericToNumeric());
-        Assert.Throws<ArgumentNullException>(() => ((string)null)!.AsSpan().AlphaNumericToNumeric());
+        var exception = Assert.Throws<InvalidCharacterException>(() => input.AsSpan().AlphaNumericToNumeric());
+        Assert.Equal("alphaNumeric", exception.ParamName);
     }
 
     /// <summary>
@@ -135,13 +142,25 @@ public class ReadOnlySpanExtensionsTest
     }
 
     /// <summary>
-    /// Tests the RemoveSeparators method to ensure it throws an ArgumentNullException when provided with an empty or null input.
+    /// Tests that the RemoveSeparators method throws an InvalidCharacterException for a span that is empty or
+    /// consists only of separators and white space.
     /// </summary>
-    [Fact(DisplayName = "Remove separators from an empty ReadOnlySpan<char> to throw an exception")]
-    public void RemoveSeparators_EmptyInput_ThrowsArgumentNullException()
+    /// <param name="input">Input string; a null string becomes an empty span</param>
+    [Theory(DisplayName = "Remove separators from a span of only separators throws InvalidCharacterException")]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData("   ")]
+    [InlineData("\t\r\n")]
+    [InlineData("-")]
+    [InlineData("---")]
+    [InlineData(" - ")]
+    [InlineData(@"/\-_|,. ")]
+    [InlineData("\t-\n")]
+    public void RemoveSeparators_OnlySeparatorsOrWhiteSpace_ThrowsInvalidCharacterException(string input)
     {
-        Assert.Throws<ArgumentNullException>(() => "".AsSpan().RemoveSeparators());
-        Assert.Throws<ArgumentNullException>(() => ((string)null)!.AsSpan().RemoveSeparators());
+        var exception = Assert.Throws<InvalidCharacterException>(() => input.AsSpan().RemoveSeparators());
+        Assert.Equal("identifier", exception.ParamName);
     }
 }
 #endif

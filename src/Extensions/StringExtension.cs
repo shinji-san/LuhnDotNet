@@ -52,7 +52,8 @@ public static class StringExtension
     /// <param name="alphaNumeric">The alphanumeric string to convert.</param>
     /// <returns>A numeric string where each letter in the input string is replaced by its decimal ASCII value
     /// minus 55.</returns>
-    /// <exception cref="InvalidCharacterException">The <paramref name="alphaNumeric"/> contains a character
+    /// <exception cref="ArgumentNullException"><paramref name="alphaNumeric"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidCharacterException"><paramref name="alphaNumeric"/> is empty or contains a character
     /// that is neither a letter nor a digit.</exception>
     /// <remarks>
     /// This method iterates over each character in the input string. If the character is a letter, it is replaced
@@ -63,9 +64,10 @@ public static class StringExtension
     public static string AlphaNumericToNumeric(this string alphaNumeric)
 #if NET8_0_OR_GREATER
     {
-        if (string.IsNullOrWhiteSpace(alphaNumeric))
+        LuhnDotNetCore.ThrowIfNull(alphaNumeric, nameof(alphaNumeric));
+        if (alphaNumeric.Length == 0)
         {
-            throw new ArgumentNullException(nameof(alphaNumeric), "The number cannot be empty.");
+            throw InvalidCharacterException.ForMissingNumber(nameof(alphaNumeric));
         }
 
         char[]? rentedFromPool = null;
@@ -106,9 +108,10 @@ public static class StringExtension
     }
 #else
     {
-        if (string.IsNullOrWhiteSpace(alphaNumeric))
+        LuhnDotNetCore.ThrowIfNull(alphaNumeric, nameof(alphaNumeric));
+        if (alphaNumeric.Length == 0)
         {
-            throw new ArgumentNullException(nameof(alphaNumeric), "The number cannot be empty.");
+            throw InvalidCharacterException.ForMissingNumber(nameof(alphaNumeric));
         }
 
         var result = new StringBuilder();
@@ -138,13 +141,12 @@ public static class StringExtension
     /// </summary>
     /// <param name="identifier">The input identifier string with separators.</param>
     /// <returns>The identifier string without separators.</returns>
-    /// <exception cref="ArgumentNullException">Thrown when the input identifier is null or empty.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="identifier"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidCharacterException"><paramref name="identifier"/> is empty or consists only of
+    /// separators and white-space characters.</exception>
     public static string RemoveSeparators(this string identifier)
     {
-        if (string.IsNullOrWhiteSpace(identifier))
-        {
-            throw new ArgumentNullException(nameof(identifier), "The identifier cannot be null or empty.");
-        }
+        LuhnDotNetCore.ThrowIfNull(identifier, nameof(identifier));
 
         // Define valid separators as a HashSet for O(1) lookup
         var separators = new HashSet<char> { '/', '\\', '-', '_', '|', ',', ' ', '.' };
@@ -158,7 +160,13 @@ public static class StringExtension
             }
         }
 
-        return result.ToString();
+        var withoutSeparators = result.ToString();
+        if (string.IsNullOrWhiteSpace(withoutSeparators))
+        {
+            throw InvalidCharacterException.ForMissingIdentifier(nameof(identifier));
+        }
+
+        return withoutSeparators;
     }
 
 #if !NET8_0_OR_GREATER

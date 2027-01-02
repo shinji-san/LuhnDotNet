@@ -102,6 +102,16 @@ namespace LuhnDotNet
                 paramName);
 
         /// <summary>
+        /// Creates the exception for an identifier of which nothing remains once its separators are removed.
+        /// </summary>
+        /// <param name="paramName">The name of the parameter the identifier was passed as.</param>
+        /// <returns>The exception to throw.</returns>
+        internal static InvalidCharacterException ForMissingIdentifier(string paramName) =>
+            new InvalidCharacterException(
+                "The identifier is empty or consists only of separators and white-space characters.",
+                paramName);
+
+        /// <summary>
         /// Creates the exception for a character of a number that is not a digit.
         /// </summary>
         /// <param name="character">The invalid character.</param>

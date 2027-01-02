@@ -24,6 +24,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   before. On `netstandard2.0`, `netstandard2.1` and .NET Framework, `IsValidLuhnCheckDigit` and `IsValidMod11Number`
   threw a `NullReferenceException`, and `'0'.IsValidMod11CheckDigit(null)` returned `true`. Code that catches
   `ArgumentException` keeps working, because both exceptions derive from it.
+- **Breaking:** `AlphaNumericToNumeric` and `RemoveSeparators` throw an `InvalidCharacterException` for empty input
+  and keep the `ArgumentNullException` for `null`. They threw an `ArgumentNullException` for empty input too, and
+  the `string` overloads also for white space.
+- **Breaking:** `RemoveSeparators` throws an `InvalidCharacterException` if the identifier consists only of
+  separators and white space, so that nothing remains of it. `"---".RemoveSeparators()` returned an empty string
+  before, and the `ReadOnlySpan<char>` overload also for white space.
 - The assembly version names only the major version: it is `3.0.0.0` for every 3.x release. It used to change with
   every release, so an application on .NET Framework that got the strong-named assembly in two versions through its
   dependencies needed a binding redirect. The file version and the informational version still carry the full
