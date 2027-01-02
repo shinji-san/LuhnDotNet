@@ -594,6 +594,53 @@ namespace Example23
 }
 ```
 
+## Exceptions
+The methods throw an exception if an argument is not valid. A validation method returns `false` only if the check digit is wrong.
+
+| Argument | Exception |
+|---|---|
+| `null` | `ArgumentNullException` |
+| A number that is empty or consists only of white-space characters | `InvalidCharacterException` |
+| A number or a check digit with a character other than the digits `0` to `9`. The Modulo 11 validation methods also accept the check digit `X` or `x`. | `InvalidCharacterException` |
+| `AlphaNumericToNumeric`: text that is empty or contains a character that is not an ASCII letter or digit | `InvalidCharacterException` |
+| `RemoveSeparators`: text that is empty or consists only of separators and white-space characters | `InvalidCharacterException` |
+| A table that is not valid for the Damm algorithm | `ArgumentException` |
+| An index of an `AntisymmetricQuasiGroup` that is less than 0 or greater than 9 | `ArgumentOutOfRangeException` |
+
+`InvalidCharacterException` derives from `ArgumentException`, like the other exceptions of the table. Its message names the code point and the index of the invalid character, never the number.
+
+The methods ignore white-space characters before and after a number. A white-space character or a separator inside a number is an invalid character. Remove separators with `RemoveSeparators` before you call a method.
+
+The following example catches the exception for a credit card number with spaces:
+
+```csharp
+using System;
+using LuhnDotNet;
+using LuhnDotNet.Algorithm.Luhn;
+
+namespace Example24
+{
+    public class Program
+    {
+        public static void Main(string[] args)
+        {
+            try
+            {
+                var isValid = "4417 1234 5678 9113".IsValidLuhnNumber();
+                Console.WriteLine(isValid);
+            }
+            catch (InvalidCharacterException exception)
+            {
+                //// The message names the space: U+0020 at index 4
+                Console.WriteLine(exception.Message);
+            }
+        }
+    }
+}
+```
+
+The package has `ReadOnlySpan<char>` overloads for .NET 10 and .NET 11. A `ReadOnlySpan<char>` cannot be `null`: a `null` string converts to an empty span. The `ReadOnlySpan<char>` overloads throw an `InvalidCharacterException` for it.
+
 # CLI building instructions
 For the following instructions, please make sure that you are connected to the internet. If necessary, NuGet will try to restore the [xUnit](https://xunit.net/) packages.
 ## Using dotnet to build for .NET 10, .NET 11 and .NET FX 4.x
