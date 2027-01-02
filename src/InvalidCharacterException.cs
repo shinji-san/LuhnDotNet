@@ -92,14 +92,13 @@ namespace LuhnDotNet
         }
 
         /// <summary>
-        /// Creates the exception for a number that is <see langword="null"/>, empty or consists only of
-        /// white-space characters.
+        /// Creates the exception for a number that is empty or consists only of white-space characters.
         /// </summary>
         /// <param name="paramName">The name of the parameter the number was passed as.</param>
         /// <returns>The exception to throw.</returns>
         internal static InvalidCharacterException ForMissingNumber(string paramName) =>
             new InvalidCharacterException(
-                "The number is null, empty or consists only of white-space characters.",
+                "The number is empty or consists only of white-space characters.",
                 paramName);
 
         /// <summary>

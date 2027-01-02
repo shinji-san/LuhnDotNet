@@ -67,18 +67,22 @@ public static class LuhnValidator
     /// characters are ignored.</param>
     /// <returns><see langword="true" /> if the <paramref name="luhnNumber"/> is valid;
     /// otherwise <see langword="false" /></returns>
-    /// <exception cref="InvalidCharacterException"><paramref name="luhnNumber"/> is <see langword="null"/>, empty,
-    /// consists only of white-space characters or contains a character other than the digits '0' to '9'.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="luhnNumber"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidCharacterException"><paramref name="luhnNumber"/> is empty, consists only of white-space
+    /// characters or contains a character other than the digits '0' to '9'.</exception>
     /// <remarks>The check digit must be at the end of the <paramref name="luhnNumber"/>
     /// (on the right side).</remarks>
     [SuppressMessage("ReSharper", "UnusedMember.Global")]
     [SuppressMessage("ReSharper", "HeapView.ObjectAllocation")]
-    public static bool IsValidLuhnNumber(this string luhnNumber) =>
+    public static bool IsValidLuhnNumber(this string luhnNumber)
+    {
+        LuhnDotNetCore.ThrowIfNull(luhnNumber, nameof(luhnNumber));
 #if NET8_0_OR_GREATER
-        luhnNumber.AsSpan().IsValidLuhnNumber();
+        return luhnNumber.AsSpan().IsValidLuhnNumber();
 #else
-        luhnNumber.ValidateAndTrimNumber(nameof(luhnNumber)).DoubleEverySecondDigit(true) == 0;
+        return luhnNumber.ValidateAndTrimNumber(nameof(luhnNumber)).DoubleEverySecondDigit(true) == 0;
 #endif
+    }
 
 #if NET8_0_OR_GREATER
     /// <summary>
@@ -112,13 +116,15 @@ public static class LuhnValidator
     /// ignored.</param>
     /// <returns><see langword="true" /> if the <paramref name="number"/> is valid;
     /// otherwise <see langword="false" /></returns>
+    /// <exception cref="ArgumentNullException"><paramref name="number"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidCharacterException"><paramref name="checkDigit"/> is not one of the digits '0' to '9',
-    /// or <paramref name="number"/> is <see langword="null"/>, empty, consists only of white-space characters or
-    /// contains a character other than the digits '0' to '9'.</exception>
+    /// or <paramref name="number"/> is empty, consists only of white-space characters or contains a character other
+    /// than the digits '0' to '9'.</exception>
     [SuppressMessage("ReSharper", "UnusedMember.Global")]
     [SuppressMessage("ReSharper", "HeapView.ObjectAllocation")]
     public static bool IsValidLuhnCheckDigit(this char checkDigit, string number)
     {
+        LuhnDotNetCore.ThrowIfNull(number, nameof(number));
 #if NET8_0_OR_GREATER
         return checkDigit.IsValidLuhnCheckDigit(number.AsSpan());
 #else

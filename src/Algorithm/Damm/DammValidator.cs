@@ -84,18 +84,22 @@ public static class DammValidator
     /// characters are ignored.</param>
     /// <returns><see langword="true" /> if the <paramref name="dammNumber"/> is valid;
     /// otherwise <see langword="false" /></returns>
-    /// <exception cref="InvalidCharacterException"><paramref name="dammNumber"/> is <see langword="null"/>, empty,
-    /// consists only of white-space characters or contains a character other than the digits '0' to '9'.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="dammNumber"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidCharacterException"><paramref name="dammNumber"/> is empty, consists only of white-space
+    /// characters or contains a character other than the digits '0' to '9'.</exception>
     /// <remarks>The check digit must be at the end of the <paramref name="dammNumber"/>
     /// (on the right side).</remarks>
     [SuppressMessage("ReSharper", "UnusedMember.Global")]
     [SuppressMessage("ReSharper", "HeapView.ObjectAllocation")]
-    public static bool IsValidDammNumber(this string dammNumber) =>
+    public static bool IsValidDammNumber(this string dammNumber)
+    {
+        LuhnDotNetCore.ThrowIfNull(dammNumber, nameof(dammNumber));
 #if NET8_0_OR_GREATER
-        dammNumber.AsSpan().IsValidDammNumber();
+        return dammNumber.AsSpan().IsValidDammNumber();
 #else
-        dammNumber.ValidateAndTrimNumber(nameof(dammNumber)).ComputeCheckDigit() == '0';
+        return dammNumber.ValidateAndTrimNumber(nameof(dammNumber)).ComputeCheckDigit() == '0';
 #endif
+    }
 
     /// <summary>
     /// Checks whether the provided Damm Number is valid using the Damm algorithm.
@@ -105,17 +109,20 @@ public static class DammValidator
     /// <param name="antisymmetricQuasiGroup">The anti-symmetric quasi-group used by the Damm algorithm for validation.</param>
     /// <returns><see langword="true" /> if the <paramref name="dammNumber"/> is valid;
     /// otherwise <see langword="false" />.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="antisymmetricQuasiGroup"/> is
-    /// <see langword="null"/>.</exception>
-    /// <exception cref="InvalidCharacterException"><paramref name="dammNumber"/> is <see langword="null"/>, empty,
-    /// consists only of white-space characters or contains a character other than the digits '0' to '9'.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="dammNumber"/> or
+    /// <paramref name="antisymmetricQuasiGroup"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidCharacterException"><paramref name="dammNumber"/> is empty, consists only of white-space
+    /// characters or contains a character other than the digits '0' to '9'.</exception>
     /// <remarks>The check digit must be placed at the end of the <paramref name="dammNumber"/> (on the right side).</remarks>
-    public static bool IsValidDammNumber(this string dammNumber, AntisymmetricQuasiGroup antisymmetricQuasiGroup) =>
+    public static bool IsValidDammNumber(this string dammNumber, AntisymmetricQuasiGroup antisymmetricQuasiGroup)
+    {
+        LuhnDotNetCore.ThrowIfNull(dammNumber, nameof(dammNumber));
 #if NET8_0_OR_GREATER
-        dammNumber.AsSpan().IsValidDammNumber(antisymmetricQuasiGroup);
+        return dammNumber.AsSpan().IsValidDammNumber(antisymmetricQuasiGroup);
 #else
-        dammNumber.ValidateAndTrimNumber(nameof(dammNumber)).ComputeCheckDigit(antisymmetricQuasiGroup) == '0';
+        return dammNumber.ValidateAndTrimNumber(nameof(dammNumber)).ComputeCheckDigit(antisymmetricQuasiGroup) == '0';
 #endif
+    }
     
 #if NET8_0_OR_GREATER
     /// <summary>
@@ -174,13 +181,15 @@ public static class DammValidator
     /// ignored.</param>
     /// <returns><see langword="true" /> if the <paramref name="number"/> is valid;
     /// otherwise <see langword="false" /></returns>
+    /// <exception cref="ArgumentNullException"><paramref name="number"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidCharacterException"><paramref name="checkDigit"/> is not one of the digits '0' to '9',
-    /// or <paramref name="number"/> is <see langword="null"/>, empty, consists only of white-space characters or
-    /// contains a character other than the digits '0' to '9'.</exception>
+    /// or <paramref name="number"/> is empty, consists only of white-space characters or contains a character other
+    /// than the digits '0' to '9'.</exception>
     [SuppressMessage("ReSharper", "UnusedMember.Global")]
     [SuppressMessage("ReSharper", "HeapView.ObjectAllocation")]
     public static bool IsValidDammCheckDigit(this char checkDigit, string number)
     {
+        LuhnDotNetCore.ThrowIfNull(number, nameof(number));
 #if NET8_0_OR_GREATER
         return checkDigit.IsValidDammCheckDigit(number.AsSpan());
 #else
@@ -198,16 +207,17 @@ public static class DammValidator
     /// <param name="antisymmetricQuasiGroup">A ten-by-ten antisymmetric quasigroup table.</param>
     /// <returns><see langword="true" /> if the <paramref name="number"/> is valid;
     /// otherwise <see langword="false" /></returns>
-    /// <exception cref="ArgumentNullException"><paramref name="antisymmetricQuasiGroup"/> is
-    /// <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="number"/> or <paramref name="antisymmetricQuasiGroup"/>
+    /// is <see langword="null"/>.</exception>
     /// <exception cref="InvalidCharacterException"><paramref name="checkDigit"/> is not one of the digits '0' to '9',
-    /// or <paramref name="number"/> is <see langword="null"/>, empty, consists only of white-space characters or
-    /// contains a character other than the digits '0' to '9'.</exception>
+    /// or <paramref name="number"/> is empty, consists only of white-space characters or contains a character other
+    /// than the digits '0' to '9'.</exception>
     [SuppressMessage("ReSharper", "UnusedMember.Global")]
     [SuppressMessage("ReSharper", "HeapView.ObjectAllocation")]
     public static bool IsValidDammCheckDigit(this char checkDigit, string number,
         AntisymmetricQuasiGroup antisymmetricQuasiGroup)
     {
+        LuhnDotNetCore.ThrowIfNull(number, nameof(number));
 #if NET8_0_OR_GREATER
         return checkDigit.IsValidDammCheckDigit(number.AsSpan(), antisymmetricQuasiGroup);
 #else

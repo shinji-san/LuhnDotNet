@@ -11,7 +11,7 @@ using System.Text.RegularExpressions;
 using Xunit;
 
 /// <summary>
-/// Tests what the <see cref="InvalidCharacterException"/> for an invalid number tells the caller.
+/// Tests what the exception for an invalid number tells the caller.
 /// </summary>
 public class InvalidNumberExceptionTest
 {
@@ -19,6 +19,11 @@ public class InvalidNumberExceptionTest
     /// A check digit that every algorithm under test accepts.
     /// </summary>
     private const char CheckDigit = '0';
+
+    /// <summary>
+    /// The part of a name in <see cref="Operations"/> that marks an operation on a span.
+    /// </summary>
+    private const string SpanMarker = "(span";
 
     /// <summary>
     /// The quasigroup for the Damm operations that take one.
@@ -93,7 +98,6 @@ public class InvalidNumberExceptionTest
     /// </summary>
     private static readonly string[] InvalidNumbers =
     {
-        null,
         "",
         "   ",
         "O",
@@ -109,12 +113,108 @@ public class InvalidNumberExceptionTest
         Operations.Keys.Select(operationName => new object[] { operationName });
 
     /// <summary>
+    /// Names of the operations in <see cref="Operations"/> that take the number as a string. Only a string can be
+    /// <see langword="null"/>.
+    /// </summary>
+    public static IEnumerable<object[]> StringOperationNames =>
+        from operationName in Operations.Keys
+        where !operationName.Contains(SpanMarker)
+        select new object[] { operationName };
+
+#if NET8_0_OR_GREATER
+    /// <summary>
+    /// Names of the operations in <see cref="Operations"/> that take the number as a span.
+    /// </summary>
+    public static IEnumerable<object[]> SpanOperationNames =>
+        from operationName in Operations.Keys
+        where operationName.Contains(SpanMarker)
+        select new object[] { operationName };
+#endif
+
+    /// <summary>
     /// Every operation in <see cref="Operations"/> combined with every number in <see cref="InvalidNumbers"/>.
     /// </summary>
     public static IEnumerable<object[]> OperationsAndInvalidNumbers =>
         from operationName in Operations.Keys
         from invalidNumber in InvalidNumbers
         select new object[] { operationName, invalidNumber };
+
+    /// <summary>
+    /// Tests that a number that is <see langword="null"/> throws an <see cref="ArgumentNullException"/> that names
+    /// the parameter of the called method.
+    /// </summary>
+    /// <param name="operationName">Name of the operation in <see cref="Operations"/></param>
+    [Theory(DisplayName = "Null number: ArgumentNullException names the parameter of the called method")]
+    [MemberData(nameof(StringOperationNames))]
+    public void NullNumber_ThrowsArgumentNullExceptionWithParamName(string operationName)
+    {
+        var (run, paramName) = Operations[operationName];
+
+        var exception = Assert.Throws<ArgumentNullException>(() => run(null));
+
+        Assert.Equal(paramName, exception.ParamName);
+    }
+
+#if NET8_0_OR_GREATER
+    /// <summary>
+    /// Tests that a span made from a string that is <see langword="null"/> is rejected like an empty span.
+    /// </summary>
+    /// <param name="operationName">Name of the operation in <see cref="Operations"/></param>
+    /// <remarks>
+    /// A span is a value and can't be <see langword="null"/>. The span of a <see langword="null"/> string is the
+    /// empty span.
+    /// </remarks>
+    [Theory(DisplayName = "Null string as span: InvalidCharacterException like for an empty span")]
+    [MemberData(nameof(SpanOperationNames))]
+    public void NullStringAsSpan_ThrowsInvalidCharacterException(string operationName)
+    {
+        var (run, paramName) = Operations[operationName];
+
+        var exception = Assert.Throws<InvalidCharacterException>(() => run(null));
+
+        Assert.Equal(paramName, exception.ParamName);
+    }
+#endif
+
+    /// <summary>
+    /// Tests that a number that is <see langword="null"/> is reported before an invalid check digit.
+    /// </summary>
+    [Fact(DisplayName = "Null number: reported before an invalid check digit")]
+    public void NullNumber_WithInvalidCheckDigit_ThrowsArgumentNullException()
+    {
+        const char invalidCheckDigit = 'A';
+        const string nullNumber = null;
+        const string paramName = "number";
+
+        Assert.Equal(paramName, Assert.Throws<ArgumentNullException>(
+            () => invalidCheckDigit.IsValidLuhnCheckDigit(nullNumber)).ParamName);
+        Assert.Equal(paramName, Assert.Throws<ArgumentNullException>(
+            () => invalidCheckDigit.IsValidDammCheckDigit(nullNumber)).ParamName);
+        Assert.Equal(paramName, Assert.Throws<ArgumentNullException>(
+            () => invalidCheckDigit.IsValidDammCheckDigit(nullNumber, QuasiGroup)).ParamName);
+        Assert.Equal(paramName, Assert.Throws<ArgumentNullException>(
+            () => invalidCheckDigit.IsValidMod11CheckDigit(nullNumber)).ParamName);
+    }
+
+    /// <summary>
+    /// Tests that a number that is <see langword="null"/> is reported before a quasigroup that is
+    /// <see langword="null"/>.
+    /// </summary>
+    [Fact(DisplayName = "Null number: reported before a null quasigroup")]
+    public void NullNumber_WithNullQuasiGroup_ThrowsArgumentNullExceptionForNumber()
+    {
+        const string nullNumber = null;
+        AntisymmetricQuasiGroup nullQuasiGroup = null;
+
+        Assert.Equal("dammNumber", Assert.Throws<ArgumentNullException>(
+            () => nullNumber.IsValidDammNumber(nullQuasiGroup)).ParamName);
+        Assert.Equal("number", Assert.Throws<ArgumentNullException>(
+            () => CheckDigit.IsValidDammCheckDigit(nullNumber, nullQuasiGroup)).ParamName);
+        Assert.Equal("number", Assert.Throws<ArgumentNullException>(
+            () => nullNumber.ComputeDammCheckDigit(nullQuasiGroup)).ParamName);
+        Assert.Equal("number", Assert.Throws<ArgumentNullException>(
+            () => nullNumber.ComputeDammNumber(nullQuasiGroup)).ParamName);
+    }
 
     /// <summary>
     /// Tests that the exception names the parameter of the called method, not one of an internal helper.
@@ -148,7 +248,7 @@ public class InvalidNumberExceptionTest
 
         var exception = Assert.Throws<InvalidCharacterException>(() => run(invalidNumber));
 
-        foreach (Match digitGroup in Regex.Matches(invalidNumber ?? string.Empty, "[0-9]{4,}"))
+        foreach (Match digitGroup in Regex.Matches(invalidNumber, "[0-9]{4,}"))
         {
             Assert.DoesNotContain(digitGroup.Value, exception.Message);
         }

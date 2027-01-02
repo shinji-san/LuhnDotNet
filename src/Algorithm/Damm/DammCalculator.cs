@@ -66,10 +66,12 @@ public static class DammCalculator
     /// <param name="number">The numeric input as a string for which the check digit is to be computed and appended.
     /// Leading and trailing white-space characters are ignored.</param>
     /// <returns>A string containing the input number with the computed Damm check digit appended.</returns>
-    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is <see langword="null"/>, empty, consists
-    /// only of white-space characters or contains a character other than the digits '0' to '9'.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="number"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is empty, consists only of white-space
+    /// characters or contains a character other than the digits '0' to '9'.</exception>
     public static string ComputeDammNumber(this string number)
     {
+        LuhnDotNetCore.ThrowIfNull(number, nameof(number));
 #if NET8_0_OR_GREATER
         return number.AsSpan().ComputeDammNumber();
 #else
@@ -103,12 +105,13 @@ public static class DammCalculator
     /// Leading and trailing white-space characters are ignored.</param>
     /// <param name="antisymmetricQuasiGroup">A ten-by-ten antisymmetric quasigroup table.</param>
     /// <returns>A string containing the input number with the computed Damm check digit appended.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="antisymmetricQuasiGroup"/> is
-    /// <see langword="null"/>.</exception>
-    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is <see langword="null"/>, empty, consists
-    /// only of white-space characters or contains a character other than the digits '0' to '9'.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="number"/> or <paramref name="antisymmetricQuasiGroup"/>
+    /// is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is empty, consists only of white-space
+    /// characters or contains a character other than the digits '0' to '9'.</exception>
     public static string ComputeDammNumber(this string number, AntisymmetricQuasiGroup antisymmetricQuasiGroup)
     {
+        LuhnDotNetCore.ThrowIfNull(number, nameof(number));
 #if NET8_0_OR_GREATER
         return number.AsSpan().ComputeDammNumber(antisymmetricQuasiGroup);
 #else
@@ -123,10 +126,12 @@ public static class DammCalculator
     /// <param name="number">The numeric input as a string for which the Damm check digit is to be computed. Leading and
     /// trailing white-space characters are ignored.</param>
     /// <returns>The computed Damm algorithm check digit as a <see cref="char"/>.</returns>
-    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is <see langword="null"/>, empty, consists
-    /// only of white-space characters or contains a character other than the digits '0' to '9'.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="number"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is empty, consists only of white-space
+    /// characters or contains a character other than the digits '0' to '9'.</exception>
     public static char ComputeDammCheckDigit(this string number)
     {
+        LuhnDotNetCore.ThrowIfNull(number, nameof(number));
 #if NET8_0_OR_GREATER
         return number.AsSpan().ValidateAndTrimNumber(nameof(number)).ComputeCheckDigit();
 #else
@@ -156,12 +161,13 @@ public static class DammCalculator
     /// trailing white-space characters are ignored.</param>
     /// <param name="antisymmetricQuasiGroup">A ten-by-ten antisymmetric quasigroup table.</param>
     /// <returns>The computed Damm algorithm check digit as a <see cref="char"/>.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="antisymmetricQuasiGroup"/> is
-    /// <see langword="null"/>.</exception>
-    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is <see langword="null"/>, empty, consists
-    /// only of white-space characters or contains a character other than the digits '0' to '9'.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="number"/> or <paramref name="antisymmetricQuasiGroup"/>
+    /// is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is empty, consists only of white-space
+    /// characters or contains a character other than the digits '0' to '9'.</exception>
     public static char ComputeDammCheckDigit(this string number, AntisymmetricQuasiGroup antisymmetricQuasiGroup)
     {
+        LuhnDotNetCore.ThrowIfNull(number, nameof(number));
 #if NET8_0_OR_GREATER
         return number.AsSpan().ValidateAndTrimNumber(nameof(number)).ComputeCheckDigit(antisymmetricQuasiGroup);
 #else

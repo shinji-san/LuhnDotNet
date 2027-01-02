@@ -29,7 +29,6 @@ public class DammValidatorTest
     }
 
     [Theory]
-    [InlineData(null)]
     [InlineData("")]
     [InlineData("abc")]
     [InlineData("12a3")]
@@ -76,7 +75,6 @@ public class DammValidatorTest
 
      [Theory]
      [InlineData("57a", '4')]
-     [InlineData(null, '4')]
      public void IsValidDammCheckDigit_WithNonNumericNumber_ThrowsInvalidCharacterException(string invalidNumber, char checkDigit)
      {
          Assert.Throws<InvalidCharacterException>(() => checkDigit.IsValidDammCheckDigit(invalidNumber));
@@ -106,7 +104,6 @@ public class DammValidatorTest
      }
 
      [Theory]
-     [InlineData(null)]
      [InlineData("")]
      [InlineData("abc")]
      [InlineData("12a3")]
@@ -151,7 +148,6 @@ public class DammValidatorTest
 
      [Theory]
      [InlineData("57a", '4')]
-     [InlineData(null, '4')]
      public void IsValidDammCheckDigit_WithCustomQuasiGroup_WithNonNumericNumber_ThrowsInvalidCharacterException(string invalidNumber, char checkDigit)
      {
          Assert.Throws<InvalidCharacterException>(() => checkDigit.IsValidDammCheckDigit(invalidNumber, CustomQuasiGroup));

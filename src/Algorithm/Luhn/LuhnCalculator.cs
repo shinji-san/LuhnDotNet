@@ -33,9 +33,8 @@
 
 namespace LuhnDotNet.Algorithm.Luhn;
 
-#if NET8_0_OR_GREATER
 using System;
-#else
+#if !NET8_0_OR_GREATER
 using System.Globalization;
 #endif
 using Extensions;
@@ -72,12 +71,14 @@ public static class LuhnCalculator
     /// <param name="number">An identification number w/o check digit. Leading and trailing white-space characters are
     /// ignored.</param>
     /// <returns>The calculated Luhn check digit.</returns>
-    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is <see langword="null"/>, empty, consists
-    /// only of white-space characters or contains a character other than the digits '0' to '9'.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="number"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is empty, consists only of white-space
+    /// characters or contains a character other than the digits '0' to '9'.</exception>
     [SuppressMessage("ReSharper", "UnusedMember.Global")]
     [SuppressMessage("ReSharper", "HeapView.ObjectAllocation")]
     public static char ComputeLuhnCheckDigit(this string number)
     {
+        LuhnDotNetCore.ThrowIfNull(number, nameof(number));
 #if NET8_0_OR_GREATER
         return number.AsSpan().ComputeLuhnCheckDigit();
 #else
@@ -110,12 +111,14 @@ public static class LuhnCalculator
     /// <param name="number">An identification number w/o check digit. Leading and trailing white-space characters are
     /// ignored.</param>
     /// <returns>The calculated Luhn number.</returns>
-    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is <see langword="null"/>, empty, consists
-    /// only of white-space characters or contains a character other than the digits '0' to '9'.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="number"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is empty, consists only of white-space
+    /// characters or contains a character other than the digits '0' to '9'.</exception>
     [SuppressMessage("ReSharper", "UnusedMember.Global")]
     [SuppressMessage("ReSharper", "HeapView.ObjectAllocation")]
     public static string ComputeLuhnNumber(this string number)
     {
+        LuhnDotNetCore.ThrowIfNull(number, nameof(number));
 #if NET8_0_OR_GREATER
         return number.AsSpan().ComputeLuhnNumber();
 #else

@@ -115,7 +115,7 @@ public sealed class AntisymmetricQuasiGroup
     [CLSCompliant(false)]
     public static implicit operator AntisymmetricQuasiGroup(uint[,] table)
     {
-        ThrowIfNull(table);
+        LuhnDotNetCore.ThrowIfNull(table, nameof(table));
         ThrowIfDimensionDiffers(table.GetLength(0) == Dimension && table.GetLength(1) == Dimension, nameof(table));
         return new AntisymmetricQuasiGroup(Copy((row, column) => table[row, column]));
     }
@@ -131,7 +131,7 @@ public sealed class AntisymmetricQuasiGroup
     [CLSCompliant(false)]
     public static implicit operator AntisymmetricQuasiGroup(uint[][] table)
     {
-        ThrowIfNull(table);
+        LuhnDotNetCore.ThrowIfNull(table, nameof(table));
         ThrowIfDimensionDiffers(table.Length == Dimension && table.All(row => row is not null && row.Length == Dimension), nameof(table));
         return new AntisymmetricQuasiGroup(Copy((row, column) => table[row][column]));
     }
@@ -146,7 +146,7 @@ public sealed class AntisymmetricQuasiGroup
     /// <exception cref="ArgumentException">Thrown if the provided table is not a valid 10x10 antisymmetric quasigroup matrix.</exception>
     public static implicit operator AntisymmetricQuasiGroup(int[,] table)
     {
-        ThrowIfNull(table);
+        LuhnDotNetCore.ThrowIfNull(table, nameof(table));
         ThrowIfDimensionDiffers(table.GetLength(0) == Dimension && table.GetLength(1) == Dimension, nameof(table));
         return new AntisymmetricQuasiGroup(Copy((row, column) => unchecked((uint)table[row, column])));
     }
@@ -162,22 +162,9 @@ public sealed class AntisymmetricQuasiGroup
     [CLSCompliant(false)]
     public static implicit operator AntisymmetricQuasiGroup(int[][] table)
     {
-        ThrowIfNull(table);
+        LuhnDotNetCore.ThrowIfNull(table, nameof(table));
         ThrowIfDimensionDiffers(table.Length == Dimension && table.All(row => row is not null && row.Length == Dimension), nameof(table));
         return new AntisymmetricQuasiGroup(Copy((row, column) => unchecked((uint)table[row][column])));
-    }
-
-    /// <summary>
-    /// Throws an <see cref="ArgumentNullException"/> if the table is <see langword="null"/>.
-    /// </summary>
-    /// <param name="table">The table to convert.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="table"/> is <see langword="null"/>.</exception>
-    private static void ThrowIfNull(Array table)
-    {
-        if (table is null)
-        {
-            throw new ArgumentNullException(nameof(table));
-        }
     }
 
     /// <summary>

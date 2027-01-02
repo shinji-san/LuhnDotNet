@@ -60,7 +60,6 @@ public class DammCalculatorTest
     }
 
     [Theory(DisplayName = "Compute Damm check digit for invalid numbers throws InvalidCharacterException")]
-    [InlineData(null)]
     [InlineData("")]
     [InlineData("abc")]
     [InlineData("12a3")]
@@ -75,7 +74,6 @@ public class DammCalculatorTest
     }
 
     [Theory(DisplayName = "Compute Damm number for invalid numbers throws InvalidCharacterException")]
-    [InlineData(null)]
     [InlineData("")]
     [InlineData("abc")]
     [InlineData("12a3")]

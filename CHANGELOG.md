@@ -19,6 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `AntisymmetricQuasiGroup` keeps its own copy of the table. Changing a `uint[,]` array after the conversion no
   longer changes the check digits. Every conversion checks and copies the table, so convert a table once and reuse
   the instance instead of passing the array to every call. The class is sealed.
+- **Breaking:** The `string` overloads of the Luhn, Damm and Mod 11 methods throw an `ArgumentNullException` for a
+  number that is `null`, as the .NET design guidelines ask for. Most of them threw an `InvalidCharacterException`
+  before. On `netstandard2.0`, `netstandard2.1` and .NET Framework, `IsValidLuhnCheckDigit` and `IsValidMod11Number`
+  threw a `NullReferenceException`, and `'0'.IsValidMod11CheckDigit(null)` returned `true`. Code that catches
+  `ArgumentException` keeps working, because both exceptions derive from it.
 - The assembly version names only the major version: it is `3.0.0.0` for every 3.x release. It used to change with
   every release, so an application on .NET Framework that got the strong-named assembly in two versions through its
   dependencies needed a binding redirect. The file version and the informational version still carry the full
@@ -52,19 +57,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   On `netstandard2.0`, `netstandard2.1` and .NET Framework the whole Luhn and Mod 11 API silently computed with these
   characters, and the Damm API threw an `IndexOutOfRangeException`. All methods now throw an
   `InvalidCharacterException` on every target framework.
-- `IsValidMod11Number` threw an `ArgumentOutOfRangeException` for empty or white-space input and, on
-  `netstandard2.0`, `netstandard2.1` and .NET Framework, a `NullReferenceException` for `null`. It now throws an
+- `IsValidMod11Number` threw an `ArgumentOutOfRangeException` for empty or white-space input. It now throws an
   `InvalidCharacterException`, like the Luhn and Damm validators.
 - `IsValidMod11Number` and `IsValidMod11CheckDigit` now require at least one digit in front of the check digit on
   every target framework and throw an `InvalidCharacterException` otherwise. On `netstandard2.0`, `netstandard2.1`
   and .NET Framework a single character was accepted: `"0".IsValidMod11Number()` and
-  `'0'.IsValidMod11CheckDigit(null)` returned `true`.
+  `'0'.IsValidMod11CheckDigit("")` returned `true`.
 - `IsValidMod11CheckDigit` now ignores white space around the number, like `IsValidLuhnCheckDigit` and
   `IsValidDammCheckDigit`. Trailing white space used to cause an `InvalidCharacterException`.
 - `IsValidLuhnCheckDigit` now throws an `InvalidCharacterException` on every target framework if the number is
-  `null`, empty or white space. On `netstandard2.0`, `netstandard2.1` and .NET Framework it threw a
-  `NullReferenceException` for `null` and validated the check digit alone otherwise:
-  `'0'.IsValidLuhnCheckDigit("")` returned `true`.
+  empty or white space. On `netstandard2.0`, `netstandard2.1` and .NET Framework it validated the check digit
+  alone: `'0'.IsValidLuhnCheckDigit("")` returned `true`.
 - The `ParamName` of the `InvalidCharacterException` for an invalid number is now the name of the parameter of the
   called method. It was always `number`, also where the parameter is named `luhnNumber`, `dammNumber` or
   `numberWithCheckDigit`.

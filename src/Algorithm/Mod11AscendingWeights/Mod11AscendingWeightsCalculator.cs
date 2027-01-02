@@ -34,10 +34,8 @@
 namespace LuhnDotNet.Algorithm.Mod11AscendingWeights;
 
 using Extensions;
-
-#if NET8_0_OR_GREATER
 using System;
-#else
+#if !NET8_0_OR_GREATER
 using System.Globalization;
 #endif
 
@@ -72,10 +70,12 @@ public static class Mod11AscendingWeightsCalculator
     /// <param name="number">The input numeric sequence for which the Mod11 number is to be calculated. Leading and
     /// trailing white-space characters are ignored.</param>
     /// <returns>The original numeric sequence with the appended Mod11 check digit as a string.</returns>
-    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is <see langword="null"/>, empty, consists
-    /// only of white-space characters or contains a character other than the digits '0' to '9'.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="number"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is empty, consists only of white-space
+    /// characters or contains a character other than the digits '0' to '9'.</exception>
     public static string ComputeMod11Number(this string number)
     {
+        LuhnDotNetCore.ThrowIfNull(number, nameof(number));
 #if NET8_0_OR_GREATER
         return number.AsSpan().ComputeMod11Number();
 #else
@@ -105,10 +105,12 @@ public static class Mod11AscendingWeightsCalculator
     /// <param name="number">The input numeric sequence for which the check digit is to be computed. Leading and
     /// trailing white-space characters are ignored.</param>
     /// <returns>The computed check digit represented as a single character. Returns 'X' if the check digit is 10.</returns>
-    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is <see langword="null"/>, empty, consists
-    /// only of white-space characters or contains a character other than the digits '0' to '9'.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="number"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is empty, consists only of white-space
+    /// characters or contains a character other than the digits '0' to '9'.</exception>
     public static char ComputeMod11CheckDigit(this string number)
     {
+        LuhnDotNetCore.ThrowIfNull(number, nameof(number));
 #if NET8_0_OR_GREATER
         return number.AsSpan().ComputeMod11CheckDigit();
 #else

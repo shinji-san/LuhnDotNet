@@ -77,7 +77,6 @@ public class LuhnValidatorTest
     public static IEnumerable<object[]> InvalidNumbers =>
         new List<object[]>
         {
-            new object[] { null },
             new object[] { string.Empty },
             new object[] { "ABC" },
             new object[] { "?11243345" },
@@ -190,20 +189,18 @@ public class LuhnValidatorTest
     /// Tests whether an exception is thrown when a check digit is passed to the Luhn validation algorithm
     /// without a number.
     /// </summary>
-    /// <param name="number">Test number that is null, empty or white space</param>
+    /// <param name="number">Test number that is empty or white space</param>
     /// <param name="checkDigit">Test Luhn check digit</param>
     /// <remarks>
     /// The check digit '0' alone is a valid Luhn number, so it must not be validated without the number.
     /// </remarks>
     [Theory(DisplayName = "Throws for a separate Luhn check digit without a number")]
-    [InlineData(null, '0')]
-    [InlineData(null, '5')]
     [InlineData("", '0')]
     [InlineData("", '5')]
     [InlineData(" ", '0')]
     [InlineData("   ", '5')]
     [InlineData("\t\r\n", '0')]
-    public void IsValidLuhnCheckDigit_NullOrBlankNumber_ThrowsInvalidCharacterException(
+    public void IsValidLuhnCheckDigit_BlankNumber_ThrowsInvalidCharacterException(
         string number,
         char checkDigit)
     {

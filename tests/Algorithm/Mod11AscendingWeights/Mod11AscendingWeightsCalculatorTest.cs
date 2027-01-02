@@ -87,16 +87,16 @@ public class Mod11AscendingWeightsCalculatorTest
 #endif
     }
 
-    [Fact(DisplayName = "Compute Mod11 check digit with null input throws InvalidCharacterException")]
-    public void ComputeMod11CheckDigit_WithNullInput_ThrowsInvalidCharacterException()
+    [Fact(DisplayName = "Compute Mod11 check digit with null input throws ArgumentNullException")]
+    public void ComputeMod11CheckDigit_WithNullInput_ThrowsArgumentNullException()
     {
-        Assert.Throws<InvalidCharacterException>(() => (null as string).ComputeMod11CheckDigit());
+        Assert.Throws<ArgumentNullException>(() => (null as string).ComputeMod11CheckDigit());
     }
 
-    [Fact(DisplayName = "Compute Mod11 number with null input throws InvalidCharacterException")]
-    public void ComputeMod11Number_WithNullInput_ThrowsInvalidCharacterExceptionException()
+    [Fact(DisplayName = "Compute Mod11 number with null input throws ArgumentNullException")]
+    public void ComputeMod11Number_WithNullInput_ThrowsArgumentNullException()
     {
-        Assert.Throws<InvalidCharacterException>(() => (null as string).ComputeMod11Number());
+        Assert.Throws<ArgumentNullException>(() => (null as string).ComputeMod11Number());
     }
 
     [Theory(DisplayName = "Computes Mod11 check digit for numbers whose weighted sum exceeds 32 bits")]

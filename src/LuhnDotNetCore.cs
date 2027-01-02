@@ -33,6 +33,8 @@
 
 namespace LuhnDotNet;
 
+using System;
+
 /// <summary>
 /// A static utility class supporting functionality related to the Luhn, Modulo 11, Damm, and other algorithms.
 /// </summary>
@@ -47,4 +49,19 @@ internal static class LuhnDotNetCore
     /// Represents the ASCII code for the character '0'.
     /// </summary>
     internal const uint AsciiCodeForZero = 48;
+
+    /// <summary>
+    /// Throws an <see cref="ArgumentNullException"/> if the argument is <see langword="null"/>.
+    /// </summary>
+    /// <param name="argument">The argument to check.</param>
+    /// <param name="paramName">The name of the public parameter that <paramref name="argument"/> was passed as.
+    /// It becomes the <see cref="ArgumentException.ParamName"/> of the exception.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="argument"/> is <see langword="null"/>.</exception>
+    internal static void ThrowIfNull(object? argument, string paramName)
+    {
+        if (argument is null)
+        {
+            throw new ArgumentNullException(paramName);
+        }
+    }
 }
