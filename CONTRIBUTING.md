@@ -16,12 +16,23 @@ The build requires the .NET SDK that `global.json` names.
 
 ```dotnetcli
 dotnet build -c Release LuhnDotNet.slnx
-dotnet test -c Release --no-build LuhnDotNet.slnx
+dotnet test -c Release --no-build --framework net10.0 LuhnDotNet.slnx
+dotnet test -c Release --no-build --framework net11.0 LuhnDotNet.slnx
 ```
 
+Name the framework. Without `--framework`, `dotnet test` also starts the tests for .NET Framework, and the .NET SDK
+runs those on Windows only. On Windows, run them too:
+
+```dotnetcli
+dotnet test -c Release --no-build --framework net472 tests/LuhnDotNetTest.csproj
+dotnet test -c Release --no-build --framework net48 tests/LuhnDotNetTest.csproj
+dotnet test -c Release --no-build --framework net481 tests/LuhnDotNetTest.csproj
+```
+
+The CI runs all of these tests for every pull request.
+
 The build treats warnings as errors, and every public member needs XML documentation. The build also compiles the
-C# examples of `README.md`. The tests for .NET Framework run on Windows only; the CI runs them for every pull
-request.
+C# examples of `README.md`.
 
 ## Pull Requests
 
