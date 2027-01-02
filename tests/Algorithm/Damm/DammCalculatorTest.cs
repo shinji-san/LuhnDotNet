@@ -98,7 +98,7 @@ public class DammCalculatorTest
     public void ComputeDammCheckDigit_WithCustomQuasigroup_ReturnsExpectedCheckDigit(string number,
         char expectedCheckDigit)
     {
-        uint[,] antisymmetricQuasigroup =
+        var antisymmetricQuasigroup = new AntisymmetricQuasiGroup(new uint[,]
         {
             { 0, 3, 1, 7, 5, 9, 8, 6, 4, 2 },
             { 7, 0, 9, 2, 1, 5, 4, 8, 6, 3 },
@@ -110,7 +110,7 @@ public class DammCalculatorTest
             { 8, 9, 4, 5, 3, 6, 2, 0, 1, 7 },
             { 9, 4, 3, 8, 6, 1, 7, 2, 0, 5 },
             { 2, 5, 8, 1, 4, 3, 6, 7, 9, 0 }
-        };
+        });
 
         Assert.Equal(expectedCheckDigit, number.ComputeDammCheckDigit(antisymmetricQuasigroup));
 #if NET8_0_OR_GREATER
@@ -125,7 +125,7 @@ public class DammCalculatorTest
     public void ComputeDammNumber_WithCustomQuasigroup_ReturnsExpectedDammNumber(string number,
         string expectedDammNumber)
     {
-        uint[,] antisymmetricQuasigroup =
+        var antisymmetricQuasigroup = new AntisymmetricQuasiGroup(new uint[,]
         {
             { 0, 3, 1, 7, 5, 9, 8, 6, 4, 2 },
             { 7, 0, 9, 2, 1, 5, 4, 8, 6, 3 },
@@ -137,7 +137,7 @@ public class DammCalculatorTest
             { 8, 9, 4, 5, 3, 6, 2, 0, 1, 7 },
             { 9, 4, 3, 8, 6, 1, 7, 2, 0, 5 },
             { 2, 5, 8, 1, 4, 3, 6, 7, 9, 0 }
-        };
+        });
 
         Assert.Equal(expectedDammNumber, number.ComputeDammNumber(antisymmetricQuasigroup));
 #if NET8_0_OR_GREATER
@@ -159,28 +159,6 @@ public class DammCalculatorTest
 #endif
     }
 
-    [Fact(DisplayName = "Compute Damm check digit with  invalid quasigroup size throws ArgumentException")]
-    public void ComputeDammCheckDigit_WithInvalidQuasigroupSize_ThrowsArgumentException()
-    {
-        uint[,] invalidQuasigroup = new uint[5, 5];
-
-        Assert.Throws<ArgumentException>(() => "123".ComputeDammCheckDigit(invalidQuasigroup));
-#if NET8_0_OR_GREATER
-        Assert.Throws<ArgumentException>(() => "123".AsSpan().ComputeDammCheckDigit(invalidQuasigroup));
-#endif
-    }
-
-    [Fact(DisplayName = "Compute Damm number with invalid quasigroup size throws ArgumentException")]
-    public void ComputeDammNumber_WithInvalidQuasigroupSize_ThrowsArgumentException()
-    {
-        uint[,] invalidQuasigroup = new uint[10, 5];
-
-        Assert.Throws<ArgumentException>(() => "123".ComputeDammNumber(invalidQuasigroup));
-#if NET8_0_OR_GREATER
-        Assert.Throws<ArgumentException>(() => "123".AsSpan().ComputeDammNumber(invalidQuasigroup));
-#endif
-    }
-
     [Theory(DisplayName = "Compute Damm check digit with custom quasigroup for invalid numbers throws InvalidCharacterException")]
     [InlineData("")]
     [InlineData("abc")]
@@ -188,7 +166,7 @@ public class DammCalculatorTest
     public void ComputeDammCheckDigit_WithCustomQuasigroup_InvalidNumber_ThrowsInvalidCharacterException(
         string invalidNumber)
     {
-        uint[,] antisymmetricQuasigroup = QuasiGroupTable;
+        var antisymmetricQuasigroup = new AntisymmetricQuasiGroup(QuasiGroupTable);
 
         Assert.Throws<InvalidCharacterException>(() => invalidNumber.ComputeDammCheckDigit(antisymmetricQuasigroup));
 #if NET8_0_OR_GREATER
@@ -203,7 +181,7 @@ public class DammCalculatorTest
     public void ComputeDammNumber_WithCustomQuasigroup_InvalidNumber_ThrowsInvalidCharacterException(
         string invalidNumber)
     {
-        uint[,] antisymmetricQuasigroup = QuasiGroupTable;
+        var antisymmetricQuasigroup = new AntisymmetricQuasiGroup(QuasiGroupTable);
 
         Assert.Throws<InvalidCharacterException>(() => invalidNumber.ComputeDammNumber(antisymmetricQuasigroup));
 #if NET8_0_OR_GREATER

@@ -188,7 +188,7 @@ public class DammValidatorTest
                  { 2, 5, 8, 1, 4, 3, 6, 7, 9, 0 }
              };
 
-             return dammTable;
+             return new AntisymmetricQuasiGroup(dammTable);
          }
      }
 }

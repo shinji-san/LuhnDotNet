@@ -9,16 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Target frameworks `net10.0` and `net11.0`.
 - Target framework `net481`.
+- Public constructors of `AntisymmetricQuasiGroup` for a table of the type `int[,]`, `uint[,]`, `int[][]` or
+  `uint[][]`.
 
 ### Changed
-- **Breaking:** An array is only converted to an `AntisymmetricQuasiGroup` if the Damm algorithm can work with it:
-  it contains only the values 0 to 9, every row and every column contains each value exactly once, the diagonal is
-  0, and the table is weakly totally antisymmetric. Otherwise the conversion throws an `ArgumentException`. Only the
-  size was checked before: a table of zeros made every number valid, and a wrong value ended in an
+- **Breaking:** An `AntisymmetricQuasiGroup` only accepts a table the Damm algorithm can work with: it contains only
+  the values 0 to 9, every row and every column contains each value exactly once, the diagonal is 0, and the table
+  is weakly totally antisymmetric. Otherwise the constructor throws an `ArgumentException`. Only the size was
+  checked before: a table of zeros made every number valid, and a wrong value ended in an
   `IndexOutOfRangeException` or an `ArgumentOutOfRangeException` for some numbers only.
-- `AntisymmetricQuasiGroup` keeps its own copy of the table. Changing a `uint[,]` array after the conversion no
-  longer changes the check digits. Every conversion checks and copies the table, so convert a table once and reuse
-  the instance instead of passing the array to every call. The class is sealed.
+- `AntisymmetricQuasiGroup` keeps its own copy of the table. Changing a `uint[,]` array afterwards no longer changes
+  the check digits. The class is sealed.
 - **Breaking:** The indexers of `AntisymmetricQuasiGroup` throw an `ArgumentOutOfRangeException` for an index
   outside the range 0 to 9. They threw an `IndexOutOfRangeException` before, which the .NET design guidelines
   reserve for the runtime.
@@ -47,6 +48,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   .NET 10 or later, or use the `string` overloads.
 - Target frameworks `net462`, `net47` and `net471`. Projects on .NET Framework 4.6.2 to 4.7.1 now resolve the
   `netstandard2.0` asset, which behaves as before.
+- **Breaking:** The implicit conversions of an array to an `AntisymmetricQuasiGroup`. Create the instance with a
+  constructor instead: `new AntisymmetricQuasiGroup(table)`. A conversion that checks and copies the table can
+  throw, which the .NET design guidelines rule out for an implicit conversion. Code that passed the array to every
+  call also paid for the check on every call; create the instance once and reuse it.
 - **Breaking:** The class `UintExtension` is no longer public. It never had a public member.
 - **Breaking:** The class `CharExtensions` and its method `ThrowIfNotDigit` are no longer public. The method is a
   guard of the validators, not a check digit function, and it showed up on every `char` for code that imports
@@ -87,7 +92,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the quasigroup that they cannot throw. The methods throw an `InvalidCharacterException` for the check digit. The
   documentation of the Luhn, Damm and Mod 11 methods now also lists `null`, empty and white-space input and says
   that white space around a number is ignored.
-- Converting `null` to an `AntisymmetricQuasiGroup` throws an `ArgumentNullException` instead of a
+- Creating an `AntisymmetricQuasiGroup` from `null` throws an `ArgumentNullException` instead of a
   `NullReferenceException`.
 - Passing `null` as `antisymmetricQuasiGroup` to a Damm method throws an `ArgumentNullException` instead of a
   `NullReferenceException`.

@@ -28,7 +28,7 @@ public class InvalidNumberExceptionTest
     /// <summary>
     /// The quasigroup for the Damm operations that take one.
     /// </summary>
-    private static readonly AntisymmetricQuasiGroup QuasiGroup = new[,]
+    private static readonly AntisymmetricQuasiGroup QuasiGroup = new AntisymmetricQuasiGroup(new[,]
     {
         { 0, 3, 1, 7, 5, 9, 8, 6, 4, 2 },
         { 7, 0, 9, 2, 1, 5, 4, 8, 6, 3 },
@@ -40,7 +40,7 @@ public class InvalidNumberExceptionTest
         { 8, 9, 4, 5, 3, 6, 2, 0, 1, 7 },
         { 9, 4, 3, 8, 6, 1, 7, 2, 0, 5 },
         { 2, 5, 8, 1, 4, 3, 6, 7, 9, 0 },
-    };
+    });
 
     /// <summary>
     /// The operations that take a number, each with the name of the public parameter the number is passed as.

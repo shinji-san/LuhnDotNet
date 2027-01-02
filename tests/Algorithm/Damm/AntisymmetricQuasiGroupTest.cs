@@ -4,6 +4,7 @@ using System;
 namespace LuhnDotNetTest.Algorithm.Damm;
 
 using System.Linq;
+using System.Reflection;
 using Xunit;
 
 public class AntisymmetricQuasiGroupTest
@@ -40,7 +41,7 @@ public class AntisymmetricQuasiGroupTest
     public void Constructor_WithValidIntArray_ShouldCreateInstance()
     {
         // Act
-        AntisymmetricQuasiGroup quasiGroup = IntegerQuasiGroupTable;
+        var quasiGroup = new AntisymmetricQuasiGroup(IntegerQuasiGroupTable);
 
         // Assert
         Assert.NotNull(quasiGroup);
@@ -53,7 +54,7 @@ public class AntisymmetricQuasiGroupTest
     public void Constructor_WithValidUintArray_ShouldCreateInstance()
     {
         // Act
-        AntisymmetricQuasiGroup quasiGroup = UnsignedIntegerQuasiGroupTable;
+        var quasiGroup = new AntisymmetricQuasiGroup(UnsignedIntegerQuasiGroupTable);
 
         // Assert
         Assert.NotNull(quasiGroup);
@@ -71,7 +72,7 @@ public class AntisymmetricQuasiGroupTest
             .ToArray();
 
         // Act
-        AntisymmetricQuasiGroup quasiGroup = jaggedIntTable;
+        var quasiGroup = new AntisymmetricQuasiGroup(jaggedIntTable);
 
         // Assert
         Assert.NotNull(quasiGroup);
@@ -89,7 +90,7 @@ public class AntisymmetricQuasiGroupTest
             .ToArray();
 
         // Act
-        AntisymmetricQuasiGroup quasiGroup = jaggedUintTable;
+        var quasiGroup = new AntisymmetricQuasiGroup(jaggedUintTable);
 
         // Assert
         Assert.NotNull(quasiGroup);
@@ -107,14 +108,33 @@ public class AntisymmetricQuasiGroupTest
         // Act & Assert
         var exception = Assert.Throws<ArgumentException>(() =>
         {
-            AntisymmetricQuasiGroup _ = invalidTable;
+            _ = new AntisymmetricQuasiGroup(invalidTable);
         });
 
         Assert.Contains("must be a 10x10 matrix", exception.Message);
         Assert.Equal("table", exception.ParamName);
     }
 
-    [Fact(DisplayName = "Constructor with invalid uint array dimensions throws ArgumentException")]
+    [Theory(DisplayName = "Constructor with invalid uint array dimensions throws ArgumentException")]
+    [InlineData(5, 5)]
+    [InlineData(10, 5)]
+    [InlineData(5, 10)]
+    public void Constructor_WithInvalidUintArrayDimensions_ShouldThrowArgumentException(int rows, int columns)
+    {
+        // Arrange
+        var invalidTable = new uint[rows, columns];
+
+        // Act & Assert
+        var exception = Assert.Throws<ArgumentException>(() =>
+        {
+            _ = new AntisymmetricQuasiGroup(invalidTable);
+        });
+
+        Assert.Contains("must be a 10x10 matrix", exception.Message);
+        Assert.Equal("table", exception.ParamName);
+    }
+
+    [Fact(DisplayName = "Constructor with invalid jagged int array dimensions throws ArgumentException")]
     public void Constructor_WithInvalidJaggedArrayDimensions_ShouldThrowArgumentException()
     {
         // Arrange
@@ -127,7 +147,7 @@ public class AntisymmetricQuasiGroupTest
         // Act & Assert
         var exception = Assert.Throws<ArgumentException>(() =>
         {
-            AntisymmetricQuasiGroup _ = invalidJaggedTable;
+            _ = new AntisymmetricQuasiGroup(invalidJaggedTable);
         });
 
         Assert.Contains("must be a 10x10 matrix", exception.Message);
@@ -147,7 +167,7 @@ public class AntisymmetricQuasiGroupTest
         // Act & Assert
         var exception = Assert.Throws<ArgumentException>(() =>
         {
-            AntisymmetricQuasiGroup _ = unevenJaggedTable;
+            _ = new AntisymmetricQuasiGroup(unevenJaggedTable);
         });
 
         Assert.Contains("must be a 10x10 matrix", exception.Message);
@@ -158,7 +178,7 @@ public class AntisymmetricQuasiGroupTest
     public void IntIndexer_WithValidIndices_ShouldReturnCorrectValue()
     {
         // Arrange
-        AntisymmetricQuasiGroup quasiGroup = IntegerQuasiGroupTable;
+        var quasiGroup = new AntisymmetricQuasiGroup(IntegerQuasiGroupTable);
 
         // Act & Assert
         Assert.Equal(0, quasiGroup[0, 0]);
@@ -171,7 +191,7 @@ public class AntisymmetricQuasiGroupTest
     public void UintIndexer_WithValidIndices_ShouldReturnCorrectValue()
     {
         // Arrange
-        AntisymmetricQuasiGroup quasiGroup = UnsignedIntegerQuasiGroupTable;
+        var quasiGroup = new AntisymmetricQuasiGroup(UnsignedIntegerQuasiGroupTable);
 
         // Act & Assert
         Assert.Equal(0u, quasiGroup[0u, 0u]);
@@ -184,7 +204,7 @@ public class AntisymmetricQuasiGroupTest
     public void IntIndexer_WithInvalidIndices_ShouldThrowArgumentOutOfRangeException()
     {
         // Arrange
-        AntisymmetricQuasiGroup quasiGroup = IntegerQuasiGroupTable;
+        var quasiGroup = new AntisymmetricQuasiGroup(IntegerQuasiGroupTable);
 
         // Act & Assert
         Assert.Equal("i", Assert.Throws<ArgumentOutOfRangeException>(() => quasiGroup[10, 0]).ParamName);
@@ -199,7 +219,7 @@ public class AntisymmetricQuasiGroupTest
     public void UintIndexer_WithInvalidIndices_ShouldThrowArgumentOutOfRangeException()
     {
         // Arrange
-        AntisymmetricQuasiGroup quasiGroup = IntegerQuasiGroupTable;
+        var quasiGroup = new AntisymmetricQuasiGroup(IntegerQuasiGroupTable);
 
         // Act & Assert
         Assert.Equal("i", Assert.Throws<ArgumentOutOfRangeException>(() => quasiGroup[10u, 0u]).ParamName);
@@ -212,7 +232,7 @@ public class AntisymmetricQuasiGroupTest
     public void AllValuesInQuasiGroup_ShouldBeWithinValidRange()
     {
         // Arrange
-        AntisymmetricQuasiGroup quasiGroup = IntegerQuasiGroupTable;
+        var quasiGroup = new AntisymmetricQuasiGroup(IntegerQuasiGroupTable);
 
         // Act & Assert
         Assert.True(
@@ -220,8 +240,8 @@ public class AntisymmetricQuasiGroupTest
             "All values in the quasi-group should be between 0 and 9");
     }
 
-    [Fact(DisplayName = "Conversion of a null table throws ArgumentNullException")]
-    public void Conversion_WithNullTable_ShouldThrowArgumentNullException()
+    [Fact(DisplayName = "Constructor with a null table throws ArgumentNullException")]
+    public void Constructor_WithNullTable_ShouldThrowArgumentNullException()
     {
         // Arrange
         int[,] intTable = null;
@@ -230,14 +250,22 @@ public class AntisymmetricQuasiGroupTest
         uint[][] jaggedUintTable = null;
 
         // Act & Assert
-        Assert.Equal("table", Assert.Throws<ArgumentNullException>(() => { AntisymmetricQuasiGroup _ = intTable; }).ParamName);
-        Assert.Equal("table", Assert.Throws<ArgumentNullException>(() => { AntisymmetricQuasiGroup _ = uintTable; }).ParamName);
-        Assert.Equal("table", Assert.Throws<ArgumentNullException>(() => { AntisymmetricQuasiGroup _ = jaggedIntTable; }).ParamName);
-        Assert.Equal("table", Assert.Throws<ArgumentNullException>(() => { AntisymmetricQuasiGroup _ = jaggedUintTable; }).ParamName);
+        Assert.Equal(
+            "table",
+            Assert.Throws<ArgumentNullException>(() => new AntisymmetricQuasiGroup(intTable)).ParamName);
+        Assert.Equal(
+            "table",
+            Assert.Throws<ArgumentNullException>(() => new AntisymmetricQuasiGroup(uintTable)).ParamName);
+        Assert.Equal(
+            "table",
+            Assert.Throws<ArgumentNullException>(() => new AntisymmetricQuasiGroup(jaggedIntTable)).ParamName);
+        Assert.Equal(
+            "table",
+            Assert.Throws<ArgumentNullException>(() => new AntisymmetricQuasiGroup(jaggedUintTable)).ParamName);
     }
 
-    [Fact(DisplayName = "Conversion of a jagged array with a null row throws ArgumentException")]
-    public void Conversion_WithNullRow_ShouldThrowArgumentException()
+    [Fact(DisplayName = "Constructor with a jagged array with a null row throws ArgumentException")]
+    public void Constructor_WithNullRow_ShouldThrowArgumentException()
     {
         // Arrange
         var jaggedTable = Enumerable
@@ -248,19 +276,19 @@ public class AntisymmetricQuasiGroupTest
         // Act & Assert
         var exception = Assert.Throws<ArgumentException>(() =>
         {
-            AntisymmetricQuasiGroup _ = jaggedTable;
+            _ = new AntisymmetricQuasiGroup(jaggedTable);
         });
 
         Assert.Contains("must be a 10x10 matrix", exception.Message);
         Assert.Equal("table", exception.ParamName);
     }
 
-    [Theory(DisplayName = "Conversion of a table with a value outside 0 to 9 throws ArgumentException")]
+    [Theory(DisplayName = "Constructor with a table with a value outside 0 to 9 throws ArgumentException")]
     [InlineData(10)]
     [InlineData(12)]
     [InlineData(-1)]
     [InlineData(int.MinValue)]
-    public void Conversion_WithValueOutOfRange_ShouldThrowArgumentException(int invalidValue)
+    public void Constructor_WithValueOutOfRange_ShouldThrowArgumentException(int invalidValue)
     {
         // Arrange
         var table = ValidTable();
@@ -270,15 +298,15 @@ public class AntisymmetricQuasiGroupTest
         AssertRejected(table, "the value at [3, 4] isn't one of them");
     }
 
-    [Fact(DisplayName = "Conversion of a table of zeros throws ArgumentException")]
-    public void Conversion_WithTableOfZeros_ShouldThrowArgumentException()
+    [Fact(DisplayName = "Constructor with a table of zeros throws ArgumentException")]
+    public void Constructor_WithTableOfZeros_ShouldThrowArgumentException()
     {
         // A table of zeros made every number a valid Damm number.
         AssertRejected(new int[10, 10], "row 0 doesn't");
     }
 
-    [Fact(DisplayName = "Conversion of a table with a value twice in a row throws ArgumentException")]
-    public void Conversion_WithValueTwiceInRow_ShouldThrowArgumentException()
+    [Fact(DisplayName = "Constructor with a table with a value twice in a row throws ArgumentException")]
+    public void Constructor_WithValueTwiceInRow_ShouldThrowArgumentException()
     {
         // Arrange: swapping two values of a column leaves the column intact and breaks both rows.
         var table = ValidTable();
@@ -288,8 +316,8 @@ public class AntisymmetricQuasiGroupTest
         AssertRejected(table, "row 2 doesn't");
     }
 
-    [Fact(DisplayName = "Conversion of a table with a value twice in a column throws ArgumentException")]
-    public void Conversion_WithValueTwiceInColumn_ShouldThrowArgumentException()
+    [Fact(DisplayName = "Constructor with a table with a value twice in a column throws ArgumentException")]
+    public void Constructor_WithValueTwiceInColumn_ShouldThrowArgumentException()
     {
         // Arrange: swapping two values of a row leaves the row intact and breaks both columns.
         var table = ValidTable();
@@ -299,8 +327,8 @@ public class AntisymmetricQuasiGroupTest
         AssertRejected(table, "column 2 doesn't");
     }
 
-    [Fact(DisplayName = "Conversion of a table without the zero diagonal throws ArgumentException")]
-    public void Conversion_WithoutZeroDiagonal_ShouldThrowArgumentException()
+    [Fact(DisplayName = "Constructor with a table without the zero diagonal throws ArgumentException")]
+    public void Constructor_WithoutZeroDiagonal_ShouldThrowArgumentException()
     {
         // Arrange: swapping two rows keeps every row and column a permutation and moves the zeros off the diagonal.
         var table = ValidTable();
@@ -313,8 +341,8 @@ public class AntisymmetricQuasiGroupTest
         AssertRejected(table, "The diagonal of the antisymmetric quasigroup must be 0, but the value at [1, 1] is 2");
     }
 
-    [Fact(DisplayName = "Conversion of a table that isn't antisymmetric throws ArgumentException")]
-    public void Conversion_WithoutAntisymmetry_ShouldThrowArgumentException()
+    [Fact(DisplayName = "Constructor with a table that isn't antisymmetric throws ArgumentException")]
+    public void Constructor_WithoutAntisymmetry_ShouldThrowArgumentException()
     {
         // Arrange: subtraction modulo 10 has permutations in every row and column and a zero diagonal,
         // but (c * x) * y equals (c * y) * x whenever x and y differ by 5.
@@ -331,8 +359,8 @@ public class AntisymmetricQuasiGroupTest
         AssertRejected(table, "(c * x) * y equals (c * y) * x for c = 0, x = 0 and y = 5");
     }
 
-    [Fact(DisplayName = "Conversion accepts another antisymmetric quasigroup than the default one")]
-    public void Conversion_WithRelabelledTable_ShouldCreateInstance()
+    [Fact(DisplayName = "Constructor accepts another antisymmetric quasigroup than the default one")]
+    public void Constructor_WithRelabelledTable_ShouldCreateInstance()
     {
         // Arrange: renaming the values 1 and 2 everywhere yields an isomorphic quasigroup. 0 keeps its name,
         // so the diagonal stays 0.
@@ -347,7 +375,7 @@ public class AntisymmetricQuasiGroupTest
         }
 
         // Act
-        AntisymmetricQuasiGroup quasiGroup = table;
+        var quasiGroup = new AntisymmetricQuasiGroup(table);
 
         // Assert
         Assert.NotEqual(IntegerQuasiGroupTable[0, 1], quasiGroup[0, 1]);
@@ -355,13 +383,13 @@ public class AntisymmetricQuasiGroupTest
     }
 
     [Fact(DisplayName = "Quasigroup keeps its own copy of the table")]
-    public void Conversion_ShouldCopyTable()
+    public void Constructor_ShouldCopyTable()
     {
         // Arrange
         var intTable = ValidTable();
         var uintTable = (uint[,])UnsignedIntegerQuasiGroupTable.Clone();
-        AntisymmetricQuasiGroup quasiGroupFromInt = intTable;
-        AntisymmetricQuasiGroup quasiGroupFromUint = uintTable;
+        var quasiGroupFromInt = new AntisymmetricQuasiGroup(intTable);
+        var quasiGroupFromUint = new AntisymmetricQuasiGroup(uintTable);
 
         // Act
         intTable[0, 1] = 9;
@@ -378,13 +406,24 @@ public class AntisymmetricQuasiGroupTest
         Assert.True(typeof(AntisymmetricQuasiGroup).IsSealed);
     }
 
+    [Fact(DisplayName = "Quasigroup has no conversion operators")]
+    public void AntisymmetricQuasiGroup_ShouldHaveNoConversionOperators()
+    {
+        // A conversion would check and copy the table and could throw. That must not happen behind an assignment.
+        var operators = typeof(AntisymmetricQuasiGroup)
+            .GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .Where(method => method.Name is "op_Implicit" or "op_Explicit");
+
+        Assert.Empty(operators);
+    }
+
     private static int[,] ValidTable() => (int[,])IntegerQuasiGroupTable.Clone();
 
     private static void AssertRejected(int[,] table, string expectedMessagePart)
     {
         var exception = Assert.Throws<ArgumentException>(() =>
         {
-            AntisymmetricQuasiGroup _ = table;
+            _ = new AntisymmetricQuasiGroup(table);
         });
 
         Assert.Contains(expectedMessagePart, exception.Message);

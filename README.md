@@ -237,6 +237,40 @@ namespace Example8
 }
 ```
 
+### Compute the Damm check digit with a table of your own
+The following example creates an `AntisymmetricQuasiGroup` from a table and computes a check digit with it. The constructor checks and copies the table. Create the instance once and use it for every call.
+
+```csharp
+using System;
+using LuhnDotNet.Algorithm.Damm;
+
+namespace Example9
+{
+    public class Program
+    {
+        public static void Main(string[] args)
+        {
+            var quasiGroup = new AntisymmetricQuasiGroup(new[,]
+            {
+                { 0, 2, 3, 7, 5, 9, 8, 6, 4, 1 },
+                { 4, 0, 1, 6, 8, 7, 2, 3, 5, 9 },
+                { 7, 9, 0, 1, 2, 5, 4, 8, 6, 3 },
+                { 2, 5, 7, 0, 9, 8, 3, 4, 1, 6 },
+                { 6, 1, 2, 3, 0, 4, 5, 9, 7, 8 },
+                { 3, 7, 6, 4, 1, 0, 9, 5, 8, 2 },
+                { 5, 6, 8, 9, 7, 1, 0, 2, 3, 4 },
+                { 8, 4, 9, 5, 3, 6, 1, 0, 2, 7 },
+                { 9, 3, 4, 8, 6, 2, 7, 1, 0, 5 },
+                { 1, 8, 5, 2, 4, 3, 6, 7, 9, 0 },
+            });
+            var checkDigit = "572".ComputeDammCheckDigit(quasiGroup);
+            //// Must be 9
+            Console.WriteLine(checkDigit);
+        }
+    }
+}
+```
+
 ## Modulo 11 Algorithm with ascending weights
 This implementation uses sum modulo 11 as a direct remainder and can't be used for ISSN.
 
@@ -250,7 +284,7 @@ using System;
 using LuhnDotNet;
 using LuhnDotNet.Algorithm.Mod11AscendingWeights;
 
-namespace Example9
+namespace Example10
 {
     public class Program
     {
@@ -271,7 +305,7 @@ using System.Collections.Generic;
 using LuhnDotNet;
 using LuhnDotNet.Algorithm.Mod11AscendingWeights;
 
-namespace Example10
+namespace Example11
 {
     public class Program
     {
@@ -292,7 +326,7 @@ using System.Collections.Generic;
 using LuhnDotNet;
 using LuhnDotNet.Algorithm.Mod11AscendingWeights;
 
-namespace Example11
+namespace Example12
 {
     public class Program
     {
@@ -313,7 +347,7 @@ using System.Collections.Generic;
 using LuhnDotNet;
 using LuhnDotNet.Algorithm.Mod11AscendingWeights;
 
-namespace Example12
+namespace Example13
 {
     public class Program
     {
@@ -345,7 +379,7 @@ using LuhnDotNet;
 using LuhnDotNet.Algorithm.Luhn;
 using LuhnDotNet.Extensions;
 
-namespace Example13
+namespace Example14
 {
     public class Program
     {
@@ -371,7 +405,7 @@ using LuhnDotNet;
 using LuhnDotNet.Algorithm.Luhn;
 using LuhnDotNet.Extensions;
 
-namespace Example14
+namespace Example15
 {
     public class Program
     {
@@ -394,7 +428,7 @@ using LuhnDotNet;
 using LuhnDotNet.Algorithm.Luhn;
 using LuhnDotNet.Extensions;
 
-namespace Example15
+namespace Example16
 {
     public class Program
     {
@@ -417,7 +451,7 @@ using LuhnDotNet;
 using LuhnDotNet.Algorithm.Luhn;
 using LuhnDotNet.Extensions;
 
-namespace Example16
+namespace Example17
 {
     public class Program
     {
@@ -443,7 +477,7 @@ using System;
 using LuhnDotNet;
 using LuhnDotNet.Algorithm.Mod11AscendingWeights;
 
-namespace Example17
+namespace Example18
 {
     public class Program
     {
@@ -465,7 +499,7 @@ using System;
 using LuhnDotNet;
 using LuhnDotNet.Algorithm.Mod11AscendingWeights;
     
-namespace Example18
+namespace Example19
 {
     public class Program
     {
@@ -491,7 +525,7 @@ using System;
 using LuhnDotNet;
 using LuhnDotNet.Algorithm.Mod11AscendingWeights;
 
-namespace Example19
+namespace Example20
 {
     public class Program
     {
@@ -518,7 +552,7 @@ using System;
 using LuhnDotNet;
 using LuhnDotNet.Algorithm.Mod11AscendingWeights;
 
-namespace Example20
+namespace Example21
 {
     public class Program
     {
@@ -543,7 +577,7 @@ using LuhnDotNet;
 using LuhnDotNet.Algorithm.Mod11AscendingWeights;
 using LuhnDotNet.Extensions;
 
-namespace Example21
+namespace Example22
 {
     public class Program
     {
@@ -568,7 +602,7 @@ using LuhnDotNet;
 using LuhnDotNet.Algorithm.Mod11AscendingWeights;
 using LuhnDotNet.Extensions;
 
-namespace Example22
+namespace Example23
 {
     public class Program
     {
@@ -593,7 +627,7 @@ using LuhnDotNet;
 using LuhnDotNet.Algorithm.Mod11AscendingWeights;
 using LuhnDotNet.Extensions;
 
-namespace Example23
+namespace Example24
 {
     public class Program
     {
@@ -631,7 +665,7 @@ using System;
 using LuhnDotNet;
 using LuhnDotNet.Algorithm.Luhn;
 
-namespace Example24
+namespace Example25
 {
     public class Program
     {
