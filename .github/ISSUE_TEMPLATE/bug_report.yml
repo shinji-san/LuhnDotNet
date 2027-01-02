@@ -1,0 +1,148 @@
+name: Bug report
+description: Report incorrect behavior of the library
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to file a report.
+
+        If you are unsure whether the behavior you see is a defect, please ask in
+        [Discussions / Q&A](https://github.com/shinji-san/LuhnDotNet/discussions/categories/q-a)
+        first — that is usually the faster route to an answer.
+
+        **Never paste a real card number or another real identifier into this form.**
+        Reproduce the problem with a test number; the issue tracker is public.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: A clear and concise description of the incorrect behavior.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps or code to reproduce
+      description: |
+        The smallest snippet that shows the problem. Please include the number you
+        passed in and the result or the exception you got.
+      render: csharp
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: LuhnDotNet version
+      placeholder: "2.0.1"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: algorithm
+    attributes:
+      label: Algorithm
+      description: Select every part of the library that shows the problem.
+      multiple: true
+      options:
+        - Luhn
+        - Damm
+        - Modulo 11 with ascending weights
+        - AlphaNumericToNumeric or RemoveSeparators
+        - Not sure
+    validations:
+      required: true
+
+  - type: dropdown
+    id: tfm
+    attributes:
+      label: Target framework of your project
+      description: |
+        The `<TargetFramework>` of the project that references LuhnDotNet, not the
+        package asset NuGet resolves it to. A net6.0 app, for example, is served the
+        netstandard2.1 asset -- picking your own framework here lets us derive that.
+        Select every framework on which you observed the problem.
+      multiple: true
+      options:
+        - net11.0
+        - net10.0
+        - net9.0
+        - net8.0
+        - net7.0
+        - net6.0
+        - netcoreapp3.1
+        - net481
+        - net48
+        - net472
+        - netstandard2.1
+        - netstandard2.0
+        - Other or not sure (please state it under Additional context)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      multiple: true
+      options:
+        - Linux
+        - Windows
+        - macOS
+        - Android
+        - iOS
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: arch
+    attributes:
+      label: Process architecture
+      options:
+        - x64
+        - x86
+        - arm64
+        - arm32
+        - Not sure
+    validations:
+      required: false
+
+  - type: dropdown
+    id: source
+    attributes:
+      label: How did you obtain the library?
+      options:
+        - NuGet package
+        - Built from source
+    validations:
+      required: false
+
+  - type: dropdown
+    id: configuration
+    attributes:
+      label: Build configuration
+      options:
+        - Release
+        - Debug
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Stack traces, screenshots, or anything else that helps.
+    validations:
+      required: false
