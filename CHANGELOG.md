@@ -70,6 +70,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `numberWithCheckDigit`.
 - The message for an invalid Mod 11 check digit had its words in the wrong order: `The check A digit must be a
   digit (0-9) or 'X'.` It now reads `The check digit 'A' must be a digit (0-9), 'X' or 'x'.`
+- The XML documentation of `IsValidLuhnCheckDigit` and `IsValidDammCheckDigit` named an
+  `ArgumentOutOfRangeException` for an invalid check digit, and four Damm methods named an `ArgumentException` for
+  the quasigroup that they cannot throw. The methods throw an `InvalidCharacterException` for the check digit. The
+  documentation of the Luhn, Damm and Mod 11 methods now also lists `null`, empty and white-space input and says
+  that white space around a number is ignored.
 - Converting `null` to an `AntisymmetricQuasiGroup` throws an `ArgumentNullException` instead of a
   `NullReferenceException`.
 - Passing `null` as `antisymmetricQuasiGroup` to a Damm method throws an `ArgumentNullException` instead of a

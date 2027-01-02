@@ -51,10 +51,11 @@ public static class LuhnCalculator
     /// <summary>
     /// Computes the Luhn check digit
     /// </summary>
-    /// <param name="number">An identification number w/o check digit.</param>
+    /// <param name="number">An identification number w/o check digit. Leading and trailing white-space characters are
+    /// ignored.</param>
     /// <returns>The calculated Luhn check digit.</returns>
-    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is not valid.
-    /// It contains none-numeric characters.</exception>
+    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is empty, consists only of white-space
+    /// characters or contains a character other than the digits '0' to '9'.</exception>
     [SuppressMessage("ReSharper", "UnusedMember.Global")]
     [SuppressMessage("ReSharper", "HeapView.ObjectAllocation")]
     public static char ComputeLuhnCheckDigit(this ReadOnlySpan<char> number)
@@ -68,10 +69,11 @@ public static class LuhnCalculator
     /// <summary>
     /// Computes the Luhn check digit.
     /// </summary>
-    /// <param name="number">An identification number w/o check digit.</param>
-    /// <returns>The calculated Luhn check digit as a byte.</returns>
-    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is not valid.
-    /// It contains none-numeric characters.</exception>
+    /// <param name="number">An identification number w/o check digit. Leading and trailing white-space characters are
+    /// ignored.</param>
+    /// <returns>The calculated Luhn check digit.</returns>
+    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is <see langword="null"/>, empty, consists
+    /// only of white-space characters or contains a character other than the digits '0' to '9'.</exception>
     [SuppressMessage("ReSharper", "UnusedMember.Global")]
     [SuppressMessage("ReSharper", "HeapView.ObjectAllocation")]
     public static char ComputeLuhnCheckDigit(this string number)
@@ -89,10 +91,11 @@ public static class LuhnCalculator
     /// <summary>
     /// Computes the Luhn number, which is a combination of the given number and the calculated check digit.
     /// </summary>
-    /// <param name="number">An identification number w/o check digit.</param>
+    /// <param name="number">An identification number w/o check digit. Leading and trailing white-space characters are
+    /// ignored.</param>
     /// <returns>The calculated Luhn number.</returns>
-    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is not valid.
-    /// It contains none-numeric characters.</exception>
+    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is empty, consists only of white-space
+    /// characters or contains a character other than the digits '0' to '9'.</exception>
     [SuppressMessage("ReSharper", "UnusedMember.Global")]
     [SuppressMessage("ReSharper", "HeapView.ObjectAllocation")]
     public static string ComputeLuhnNumber(this ReadOnlySpan<char> number)
@@ -104,10 +107,11 @@ public static class LuhnCalculator
     /// <summary>
     /// Computes the Luhn number, which is a combination of the given number and the calculated check digit.
     /// </summary>
-    /// <param name="number">An identification number w/o check digit.</param>
+    /// <param name="number">An identification number w/o check digit. Leading and trailing white-space characters are
+    /// ignored.</param>
     /// <returns>The calculated Luhn number.</returns>
-    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is not valid.
-    /// It contains none-numeric characters.</exception>
+    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is <see langword="null"/>, empty, consists
+    /// only of white-space characters or contains a character other than the digits '0' to '9'.</exception>
     [SuppressMessage("ReSharper", "UnusedMember.Global")]
     [SuppressMessage("ReSharper", "HeapView.ObjectAllocation")]
     public static string ComputeLuhnNumber(this string number)

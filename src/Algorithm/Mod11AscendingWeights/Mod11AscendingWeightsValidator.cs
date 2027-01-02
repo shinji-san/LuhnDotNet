@@ -71,6 +71,7 @@ public static class Mod11AscendingWeightsValidator
     /// </summary>
     /// <param name="numberWithCheckDigit">
     /// The sequence of numeric characters including the Mod-11 check digit to validate.
+    /// Leading and trailing white-space characters are ignored.
     /// </param>
     /// <returns>
     /// <see langword="true" /> if the number with the check digit is valid, according to the Mod-11 algorithm;
@@ -99,6 +100,7 @@ public static class Mod11AscendingWeightsValidator
     /// </summary>
     /// <param name="numberWithCheckDigit">
     /// The sequence of numeric characters including the Mod-11 check digit to validate.
+    /// Leading and trailing white-space characters are ignored.
     /// </param>
     /// <returns>
     /// <see langword="true" /> if the number with the check digit is valid, according to the Mod-11 algorithm;

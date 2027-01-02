@@ -49,9 +49,11 @@ public static class DammCalculator
     /// <summary>
     /// Computes a numeric string with an appended Damm algorithm check digit for the provided numeric input.
     /// </summary>
-    /// <param name="number">The numeric input as a string for which the check digit is to be computed and appended.</param>
+    /// <param name="number">The numeric input as a string for which the check digit is to be computed and appended.
+    /// Leading and trailing white-space characters are ignored.</param>
     /// <returns>A string containing the input number with the computed Damm check digit appended.</returns>
-    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is empty or contains non-digit characters.</exception>
+    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is empty, consists only of white-space
+    /// characters or contains a character other than the digits '0' to '9'.</exception>
     public static string ComputeDammNumber(this ReadOnlySpan<char> number)
     {
         return number.ValidateAndTrimNumber(nameof(number)).ComputeNumberWithCheckDigit(ComputeDammCheckDigit);
@@ -61,9 +63,11 @@ public static class DammCalculator
     /// <summary>
     /// Computes a numeric string with an appended Damm algorithm check digit for the provided numeric input.
     /// </summary>
-    /// <param name="number">The numeric input as a string for which the check digit is to be computed and appended.</param>
+    /// <param name="number">The numeric input as a string for which the check digit is to be computed and appended.
+    /// Leading and trailing white-space characters are ignored.</param>
     /// <returns>A string containing the input number with the computed Damm check digit appended.</returns>
-    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is empty or contains non-digit characters.</exception>
+    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is <see langword="null"/>, empty, consists
+    /// only of white-space characters or contains a character other than the digits '0' to '9'.</exception>
     public static string ComputeDammNumber(this string number)
     {
 #if NET8_0_OR_GREATER
@@ -78,12 +82,14 @@ public static class DammCalculator
     /// <summary>
     /// Computes a numeric string with an appended Damm algorithm check digit for the provided numeric input using a custom antisymmetric quasigroup.
     /// </summary>
-    /// <param name="number">The numeric input as a string for which the check digit is to be computed and appended.</param>
+    /// <param name="number">The numeric input as a string for which the check digit is to be computed and appended.
+    /// Leading and trailing white-space characters are ignored.</param>
     /// <param name="antisymmetricQuasiGroup">A ten-by-ten antisymmetric quasigroup table.</param>
     /// <returns>A string containing the input number with the computed Damm check digit appended.</returns>
-    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is empty or contains non-digit characters.</exception>
-    /// <exception cref="ArgumentException">The antisymmetric quasigroup must be a 10x10 matrix.</exception>
-    /// <exception cref="ArgumentNullException"><paramref name="antisymmetricQuasiGroup"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="antisymmetricQuasiGroup"/> is
+    /// <see langword="null"/>.</exception>
+    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is empty, consists only of white-space
+    /// characters or contains a character other than the digits '0' to '9'.</exception>
     public static string ComputeDammNumber(this ReadOnlySpan<char> number, AntisymmetricQuasiGroup antisymmetricQuasiGroup)
     {
         return number.ValidateAndTrimNumber(nameof(number)).ComputeNumberWithCheckDigit(n => ComputeDammCheckDigit(n, antisymmetricQuasiGroup));
@@ -93,12 +99,14 @@ public static class DammCalculator
     /// <summary>
     /// Computes a numeric string with an appended Damm algorithm check digit for the provided numeric input using a custom antisymmetric quasigroup.
     /// </summary>
-    /// <param name="number">The numeric input as a string for which the check digit is to be computed and appended.</param>
+    /// <param name="number">The numeric input as a string for which the check digit is to be computed and appended.
+    /// Leading and trailing white-space characters are ignored.</param>
     /// <param name="antisymmetricQuasiGroup">A ten-by-ten antisymmetric quasigroup table.</param>
     /// <returns>A string containing the input number with the computed Damm check digit appended.</returns>
-    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is empty or contains non-digit characters.</exception>
-    /// <exception cref="ArgumentException">The antisymmetric quasigroup must be a 10x10 matrix.</exception>
-    /// <exception cref="ArgumentNullException"><paramref name="antisymmetricQuasiGroup"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="antisymmetricQuasiGroup"/> is
+    /// <see langword="null"/>.</exception>
+    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is <see langword="null"/>, empty, consists
+    /// only of white-space characters or contains a character other than the digits '0' to '9'.</exception>
     public static string ComputeDammNumber(this string number, AntisymmetricQuasiGroup antisymmetricQuasiGroup)
     {
 #if NET8_0_OR_GREATER
@@ -112,9 +120,11 @@ public static class DammCalculator
     /// <summary>
     /// Computes the Damm algorithm check digit for the provided numeric input string.
     /// </summary>
-    /// <param name="number">The numeric input as a string for which the Damm check digit is to be computed.</param>
+    /// <param name="number">The numeric input as a string for which the Damm check digit is to be computed. Leading and
+    /// trailing white-space characters are ignored.</param>
     /// <returns>The computed Damm algorithm check digit as a <see cref="char"/>.</returns>
-    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is empty or contains non-digit characters.</exception>
+    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is <see langword="null"/>, empty, consists
+    /// only of white-space characters or contains a character other than the digits '0' to '9'.</exception>
     public static char ComputeDammCheckDigit(this string number)
     {
 #if NET8_0_OR_GREATER
@@ -128,9 +138,11 @@ public static class DammCalculator
     /// <summary>
     /// Computes the check digit for a given numeric input using the Damm algorithm.
     /// </summary>
-    /// <param name="number">The numeric input as a <see cref="ReadOnlySpan{T}"/> of characters representing the digits to compute the check digit for.</param>
+    /// <param name="number">The numeric input as a <see cref="ReadOnlySpan{T}"/> of characters representing the digits
+    /// to compute the check digit for. Leading and trailing white-space characters are ignored.</param>
     /// <returns>The check digit calculated using the Damm algorithm as a <see cref="char"/>.</returns>
-    /// <exception cref="InvalidCharacterException"><paramref name="number"/> contains non-digit characters or is empty.</exception>
+    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is empty, consists only of white-space
+    /// characters or contains a character other than the digits '0' to '9'.</exception>
     public static char ComputeDammCheckDigit(this ReadOnlySpan<char> number)
     {
         return number.ValidateAndTrimNumber(nameof(number)).ComputeCheckDigit();
@@ -140,12 +152,14 @@ public static class DammCalculator
     /// <summary>
     /// Computes the Damm algorithm check digit for the provided numeric input string using a custom antisymmetric quasigroup.
     /// </summary>
-    /// <param name="number">The numeric input as a string for which the Damm check digit is to be computed.</param>
+    /// <param name="number">The numeric input as a string for which the Damm check digit is to be computed. Leading and
+    /// trailing white-space characters are ignored.</param>
     /// <param name="antisymmetricQuasiGroup">A ten-by-ten antisymmetric quasigroup table.</param>
     /// <returns>The computed Damm algorithm check digit as a <see cref="char"/>.</returns>
-    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is empty or contains non-digit characters.</exception>
-    /// <exception cref="ArgumentException">The antisymmetric quasigroup must be a 10x10 matrix.</exception>
-    /// <exception cref="ArgumentNullException"><paramref name="antisymmetricQuasiGroup"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="antisymmetricQuasiGroup"/> is
+    /// <see langword="null"/>.</exception>
+    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is <see langword="null"/>, empty, consists
+    /// only of white-space characters or contains a character other than the digits '0' to '9'.</exception>
     public static char ComputeDammCheckDigit(this string number, AntisymmetricQuasiGroup antisymmetricQuasiGroup)
     {
 #if NET8_0_OR_GREATER
@@ -159,12 +173,14 @@ public static class DammCalculator
     /// <summary>
     /// Computes the check digit for a given numeric input using the Damm algorithm with a custom antisymmetric quasigroup.
     /// </summary>
-    /// <param name="number">The numeric input as a <see cref="ReadOnlySpan{T}"/> of characters representing the digits to compute the check digit for.</param>
+    /// <param name="number">The numeric input as a <see cref="ReadOnlySpan{T}"/> of characters representing the digits
+    /// to compute the check digit for. Leading and trailing white-space characters are ignored.</param>
     /// <param name="antisymmetricQuasiGroup">A ten-by-ten antisymmetric quasigroup table.</param>
     /// <returns>The check digit calculated using the Damm algorithm as a <see cref="char"/>.</returns>
-    /// <exception cref="InvalidCharacterException"><paramref name="number"/> contains non-digit characters or is empty.</exception>
-    /// <exception cref="ArgumentException">The antisymmetric quasigroup must be a 10x10 matrix.</exception>
-    /// <exception cref="ArgumentNullException"><paramref name="antisymmetricQuasiGroup"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="antisymmetricQuasiGroup"/> is
+    /// <see langword="null"/>.</exception>
+    /// <exception cref="InvalidCharacterException"><paramref name="number"/> is empty, consists only of white-space
+    /// characters or contains a character other than the digits '0' to '9'.</exception>
     public static char ComputeDammCheckDigit(this ReadOnlySpan<char> number, AntisymmetricQuasiGroup antisymmetricQuasiGroup)
     {
         return number.ValidateAndTrimNumber(nameof(number)).ComputeCheckDigit(antisymmetricQuasiGroup);
