@@ -45,8 +45,8 @@ using System.Linq;
 /// An instance always holds a table the Damm algorithm can work with. The table it is created from must contain
 /// only the values 0 to 9, each row and each column must contain every value exactly once, the diagonal must be 0,
 /// and the table must be weakly totally antisymmetric: (c * x) * y differs from (c * y) * x for every c and every
-/// x other than y. The instance keeps its own copy of the table. Every conversion checks and copies the table, so
-/// convert a table once and reuse the instance.
+/// x other than y. The instance keeps its own copy of the table. Every constructor checks and copies the table, so
+/// create an instance once and reuse it.
 /// </remarks>
 public sealed class AntisymmetricQuasiGroup
 {
@@ -60,15 +60,70 @@ public sealed class AntisymmetricQuasiGroup
     private readonly uint[,] table;
 
     /// <summary>
-    /// Represents an antisymmetric quasigroup used in certain error detection algorithms, such as the Damm algorithm.
+    /// Initializes a new instance of the <see cref="AntisymmetricQuasiGroup"/> class with a copy of a
+    /// two-dimensional array of integers.
     /// </summary>
-    /// <param name="table">A copy of the table that represents the antisymmetric quasigroup. The instance takes
-    /// ownership of it.</param>
-    /// <exception cref="ArgumentException">Thrown if the provided table is not a valid antisymmetric quasigroup.</exception>
-    private AntisymmetricQuasiGroup(uint[,] table)
+    /// <param name="table">The table of ten rows of ten values.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="table"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="table"/> doesn't have ten rows of ten values or isn't a
+    /// table the Damm algorithm can work with.</exception>
+    public AntisymmetricQuasiGroup(int[,] table)
     {
-        ThrowIfNotAntisymmetricQuasiGroup(table);
-        this.table = table;
+        LuhnDotNetCore.ThrowIfNull(table, nameof(table));
+        ThrowIfDimensionDiffers(table.GetLength(0) == Dimension && table.GetLength(1) == Dimension, nameof(table));
+        this.table = CheckedCopy((row, column) => unchecked((uint)table[row, column]));
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="AntisymmetricQuasiGroup"/> class with a copy of a
+    /// two-dimensional array of unsigned integers.
+    /// </summary>
+    /// <param name="table">The table of ten rows of ten values.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="table"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="table"/> doesn't have ten rows of ten values or isn't a
+    /// table the Damm algorithm can work with.</exception>
+    [CLSCompliant(false)]
+    public AntisymmetricQuasiGroup(uint[,] table)
+    {
+        LuhnDotNetCore.ThrowIfNull(table, nameof(table));
+        ThrowIfDimensionDiffers(table.GetLength(0) == Dimension && table.GetLength(1) == Dimension, nameof(table));
+        this.table = CheckedCopy((row, column) => table[row, column]);
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="AntisymmetricQuasiGroup"/> class with a copy of a
+    /// jagged array of integers.
+    /// </summary>
+    /// <param name="table">The table of ten rows of ten values.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="table"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="table"/> doesn't have ten rows of ten values or isn't a
+    /// table the Damm algorithm can work with.</exception>
+    [CLSCompliant(false)]
+    public AntisymmetricQuasiGroup(int[][] table)
+    {
+        LuhnDotNetCore.ThrowIfNull(table, nameof(table));
+        ThrowIfDimensionDiffers(
+            table.Length == Dimension && table.All(row => row is not null && row.Length == Dimension),
+            nameof(table));
+        this.table = CheckedCopy((row, column) => unchecked((uint)table[row][column]));
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="AntisymmetricQuasiGroup"/> class with a copy of a
+    /// jagged array of unsigned integers.
+    /// </summary>
+    /// <param name="table">The table of ten rows of ten values.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="table"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="table"/> doesn't have ten rows of ten values or isn't a
+    /// table the Damm algorithm can work with.</exception>
+    [CLSCompliant(false)]
+    public AntisymmetricQuasiGroup(uint[][] table)
+    {
+        LuhnDotNetCore.ThrowIfNull(table, nameof(table));
+        ThrowIfDimensionDiffers(
+            table.Length == Dimension && table.All(row => row is not null && row.Length == Dimension),
+            nameof(table));
+        this.table = CheckedCopy((row, column) => table[row][column]);
     }
 
     /// <summary>
@@ -131,69 +186,6 @@ public sealed class AntisymmetricQuasiGroup
     internal uint ValueAt(uint row, uint column) => this.table[row, column];
 
     /// <summary>
-    /// Defines an implicit conversion from a two-dimensional array of unsigned integers
-    /// to an instance of <see cref="AntisymmetricQuasiGroup"/>.
-    /// </summary>
-    /// <param name="table">A two-dimensional array of unsigned integers representing the antisymmetric quasigroup.</param>
-    /// <returns>An instance of <see cref="AntisymmetricQuasiGroup"/> initialized with a copy of the provided table.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="table"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException">Thrown if the provided table is not a valid 10x10 antisymmetric quasigroup matrix.</exception>
-    [CLSCompliant(false)]
-    public static implicit operator AntisymmetricQuasiGroup(uint[,] table)
-    {
-        LuhnDotNetCore.ThrowIfNull(table, nameof(table));
-        ThrowIfDimensionDiffers(table.GetLength(0) == Dimension && table.GetLength(1) == Dimension, nameof(table));
-        return new AntisymmetricQuasiGroup(Copy((row, column) => table[row, column]));
-    }
-
-    /// <summary>
-    /// Defines an implicit conversion from a jagged array of unsigned integers
-    /// to an instance of <see cref="AntisymmetricQuasiGroup"/>.
-    /// </summary>
-    /// <param name="table">A jagged array of unsigned integers representing the antisymmetric quasigroup.</param>
-    /// <returns>An instance of <see cref="AntisymmetricQuasiGroup"/> initialized with a copy of the provided table.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="table"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException">Thrown if the provided table is not a valid 10x10 antisymmetric quasigroup matrix.</exception>
-    [CLSCompliant(false)]
-    public static implicit operator AntisymmetricQuasiGroup(uint[][] table)
-    {
-        LuhnDotNetCore.ThrowIfNull(table, nameof(table));
-        ThrowIfDimensionDiffers(table.Length == Dimension && table.All(row => row is not null && row.Length == Dimension), nameof(table));
-        return new AntisymmetricQuasiGroup(Copy((row, column) => table[row][column]));
-    }
-
-    /// <summary>
-    /// Defines an implicit conversion from a two-dimensional array of signed integers
-    /// to an instance of <see cref="AntisymmetricQuasiGroup"/>.
-    /// </summary>
-    /// <param name="table">A two-dimensional array of signed integers representing the antisymmetric quasigroup.</param>
-    /// <returns>An instance of <see cref="AntisymmetricQuasiGroup"/> initialized with a copy of the provided table.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="table"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException">Thrown if the provided table is not a valid 10x10 antisymmetric quasigroup matrix.</exception>
-    public static implicit operator AntisymmetricQuasiGroup(int[,] table)
-    {
-        LuhnDotNetCore.ThrowIfNull(table, nameof(table));
-        ThrowIfDimensionDiffers(table.GetLength(0) == Dimension && table.GetLength(1) == Dimension, nameof(table));
-        return new AntisymmetricQuasiGroup(Copy((row, column) => unchecked((uint)table[row, column])));
-    }
-
-    /// <summary>
-    /// Defines an implicit conversion from a jagged array of integers
-    /// to an instance of <see cref="AntisymmetricQuasiGroup"/>.
-    /// </summary>
-    /// <param name="table">A jagged array of integers representing the antisymmetric quasigroup.</param>
-    /// <returns>An instance of <see cref="AntisymmetricQuasiGroup"/> initialized with a copy of the provided table.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="table"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException">Thrown if the provided table is not a valid 10x10 antisymmetric quasigroup matrix.</exception>
-    [CLSCompliant(false)]
-    public static implicit operator AntisymmetricQuasiGroup(int[][] table)
-    {
-        LuhnDotNetCore.ThrowIfNull(table, nameof(table));
-        ThrowIfDimensionDiffers(table.Length == Dimension && table.All(row => row is not null && row.Length == Dimension), nameof(table));
-        return new AntisymmetricQuasiGroup(Copy((row, column) => unchecked((uint)table[row][column])));
-    }
-
-    /// <summary>
     /// Throws an <see cref="ArgumentOutOfRangeException"/> if the index isn't one of the ten rows or columns.
     /// </summary>
     /// <param name="index">The row or column index to check.</param>
@@ -212,7 +204,7 @@ public sealed class AntisymmetricQuasiGroup
     }
 
     /// <summary>
-    /// Throws an <see cref="ArgumentException"/> if the table to convert doesn't have ten rows of ten values.
+    /// Throws an <see cref="ArgumentException"/> if the table doesn't have ten rows of ten values.
     /// </summary>
     /// <param name="hasDimension"><see langword="true"/> if the table has ten rows of ten values.</param>
     /// <param name="paramName">The name of the parameter that holds the table.</param>
@@ -223,6 +215,23 @@ public sealed class AntisymmetricQuasiGroup
         {
             throw new ArgumentException($"The antisymmetric quasigroup must be a {Dimension}x{Dimension} matrix.", paramName);
         }
+    }
+
+    /// <summary>
+    /// Copies a table of ten rows of ten values and checks the copy.
+    /// </summary>
+    /// <param name="cell">Reads a cell of the table to copy.</param>
+    /// <returns>The copy.</returns>
+    /// <exception cref="ArgumentException">The table isn't one the Damm algorithm can work with.</exception>
+    /// <remarks>
+    /// The check runs on the copy, so a caller that changes its table at the same time cannot get an unchecked
+    /// table into the instance.
+    /// </remarks>
+    private static uint[,] CheckedCopy(Cell cell)
+    {
+        uint[,] copy = Copy(cell);
+        ThrowIfNotAntisymmetricQuasiGroup(copy);
+        return copy;
     }
 
     /// <summary>
