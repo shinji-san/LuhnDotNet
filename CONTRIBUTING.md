@@ -12,7 +12,8 @@ This project follows a [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Build and Test
 
-The build requires the .NET SDK that `global.json` names.
+The build requires the .NET SDK that `global.json` names. The tests with `--framework net10.0` also require the
+.NET 10 runtime.
 
 ```dotnetcli
 dotnet build -c Release LuhnDotNet.slnx

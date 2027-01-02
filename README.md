@@ -690,6 +690,7 @@ The package has `ReadOnlySpan<char>` overloads for .NET 10 and .NET 11. A `ReadO
 
 # CLI building instructions
 For the following instructions, please make sure that you are connected to the internet. If necessary, NuGet will try to restore the [xUnit](https://xunit.net/) packages.
+The build requires the .NET SDK that `global.json` names. The tests with `--framework net10.0` also require the .NET 10 runtime.
 ## Using dotnet to build for .NET 10, .NET 11 and .NET FX 4.x
 Use one of the following solutions with `dotnet` to build [LuhnDotNet](#luhndotnet):
 * `LuhnDotNet.slnx` (all, [see table](#build--test-status-of-default-branch))
