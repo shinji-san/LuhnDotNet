@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Target framework `net481`.
 - Public constructors of `AntisymmetricQuasiGroup` for a table of the type `int[,]`, `uint[,]`, `int[][]` or
   `uint[][]`.
+- The `net10.0` and `net11.0` builds are marked as compatible with trimming and native AOT.
 
 ### Changed
 - **Breaking:** An `AntisymmetricQuasiGroup` only accepts a table the Damm algorithm can work with: it contains only
