@@ -5,6 +5,8 @@ A C# implementation of the Luhn algorithm and other check digit algorithms, whic
 
 The Luhn algorithm is a checksum formula used to validate identification numbers like credit card numbers. It works by doubling every second digit from the right, summing all the digits, and checking if the total is a multiple of 10. It's widely used and is specified in ISO/IEC 7812-1.
 
+The Damm algorithm is a checksum formula that computes the check digit with a table instead of weights. It detects every single wrong digit and every swap of two adjacent digits. The check digit is always one of the digits 0 to 9.
+
 The Modulo 11 algorithm with ascending weights is another checksum formula used to validate identification numbers like PZN (Pharmazentralnummer) and ISBN-10. It works by multiplying each digit by a weight, summing the results, and calculating the check digit based on the modulo 11 of the sum.
 
 # Build & Test Status Of Default Branch
@@ -67,6 +69,7 @@ You can find the API documentation [here](https://sebastian-walther.de/LuhnDotNe
 | ISBN-10                                                 | Modulo 11 with ascending weights |
 
 ## Luhn Algorithm
+
 ### Compute the Luhn check digit
 ```csharp
 using System;
@@ -152,19 +155,15 @@ namespace Example4
 }
 ```
 
-### Validate ISIN with LuhnDotNet and AlphaNumericToNumeric
+## Damm Algorithm
+The Damm algorithm looks up every digit of a number in a table. The table is a weakly totally antisymmetric quasigroup of order 10. A number with its check digit is valid if the lookup ends with 0.
 
-The `LuhnDotNet` library can be used in combination with the `AlphaNumericToNumeric` method to validate an International Securities Identification Number (ISIN). An ISIN uniquely identifies a security, such as stocks, bonds or derivatives. It is a 12-character alphanumeric code.
+Every Damm method has an overload with an `AntisymmetricQuasiGroup` parameter for a table of your own. The other overloads use a default table.
 
-The `AlphaNumericToNumeric` method is used to convert the alphanumeric ISIN to a numeric string, where each letter in the input string is replaced by its decimal ASCII value minus 55. This numeric string can then be validated using the `Luhn.IsValid` method.
-
-Here is an example of how to use these methods to validate an ISIN:
-
+### Compute the Damm check digit
 ```csharp
 using System;
-using LuhnDotNet;
-using LuhnDotNet.Algorithm.Luhn;
-using LuhnDotNet.Extensions;
+using LuhnDotNet.Algorithm.Damm;
 
 namespace Example5
 {
@@ -172,24 +171,18 @@ namespace Example5
     {
         public static void Main(string[] args)
         {
-            string isin = "US0378331005";
-            bool isValid = isin.AlphaNumericToNumeric().IsValidLuhnNumber();
-            Console.WriteLine($"The ISIN {isin} is valid: {isValid}");
+            var checkDigit = "572".ComputeDammCheckDigit();
+            //// Must be 4
+            Console.WriteLine(checkDigit);
         }
     }
 }
 ```
-### Compute ISIN Check Digit with LuhnDotNet and AlphaNumericToNumeric
 
-The `LuhnDotNet` library provides the `ComputeLuhnCheckDigit` method which can be used to compute the check digit of a numeric string according to the Luhn algorithm. When dealing with an International Securities Identification Number (ISIN), which is a 12-character alphanumeric code, we first need to convert the alphanumeric ISIN to a numeric string. This can be achieved using the `AlphaNumericToNumeric` method.
-
-Here is an example of how to compute the check digit of an ISIN:
-
+### Compute the Damm number
 ```csharp
 using System;
-using LuhnDotNet;
-using LuhnDotNet.Algorithm.Luhn;
-using LuhnDotNet.Extensions;
+using LuhnDotNet.Algorithm.Damm;
 
 namespace Example6
 {
@@ -197,22 +190,18 @@ namespace Example6
     {
         public static void Main(string[] args)
         {
-            string isinWithoutCheckDigit = "US037833100";
-            char checkDigit = isinWithoutCheckDigit.AlphaNumericToNumeric().ComputeLuhnCheckDigit();
-            Console.WriteLine($"The check digit for ISIN {isinWithoutCheckDigit} is: {checkDigit}");
+            var dammNumber = "572".ComputeDammNumber();
+            //// Must be 5724
+            Console.WriteLine(dammNumber);
         }
     }
 }
 ```
 
-### Compute credit card number with LuhnDotNet
-The `LuhnDotNet` library can be used to compute the check digit of a credit card number. The check digit is the last digit of the credit card number, which is used to validate the number according to the Luhn algorithm.
-
+### Validate Damm number
 ```csharp
 using System;
-using LuhnDotNet;
-using LuhnDotNet.Algorithm.Luhn;
-using LuhnDotNet.Extensions;
+using LuhnDotNet.Algorithm.Damm;
 
 namespace Example7
 {
@@ -220,22 +209,18 @@ namespace Example7
     {
         public static void Main(string[] args)
         {
-            string creditCardNumberWithoutCheckDigit = "4417 1234 5678 911".RemoveSeparators();
-            char checkDigit = creditCardNumberWithoutCheckDigit.ComputeLuhnCheckDigit();
-            Console.WriteLine($"The check digit for credit card number {creditCardNumberWithoutCheckDigit} is: {checkDigit}");
+            var isValid = "5724".IsValidDammNumber();
+            //// Must be 'true'
+            Console.WriteLine(isValid);
         }
     }
 }
 ```
 
-### Validate credit card number with LuhnDotNet
-The `LuhnDotNet` library can be used to validate a credit card number according to the Luhn algorithm. The `IsValid` method returns `true` if the credit card number is valid, and `false` otherwise.
-
+### Validate number and corresponding Damm check digit
 ```csharp
 using System;
-using LuhnDotNet;
-using LuhnDotNet.Algorithm.Luhn;
-using LuhnDotNet.Extensions;
+using LuhnDotNet.Algorithm.Damm;
 
 namespace Example8
 {
@@ -243,13 +228,15 @@ namespace Example8
     {
         public static void Main(string[] args)
         {
-            string creditCardNumber = "4417 1234 5678 9113".RemoveSeparators();
-            bool isValid = creditCardNumber.IsValidLuhnNumber();
-            Console.WriteLine($"The credit card number {creditCardNumber} is valid: {isValid}");
+            char checkDigit = '4';
+            var isValid = checkDigit.IsValidDammCheckDigit("572");
+            //// Must be 'true'
+            Console.WriteLine(isValid);
         }
     }
 }
 ```
+
 ## Modulo 11 Algorithm with ascending weights
 This implementation uses sum modulo 11 as a direct remainder and can't be used for ISSN.
 
@@ -297,6 +284,7 @@ namespace Example10
     }
 }
 ```
+
 ### Validate Modulo 11 number
 ```csharp
 using System;
@@ -317,6 +305,7 @@ namespace Example11
     }
 }
 ```
+
 ### Validate number and corresponding Modulo 11 check digit
 ```csharp
 using System;
@@ -338,6 +327,110 @@ namespace Example12
     }
 }
 ```
+
+## Identification Numbers
+The following examples apply the Luhn algorithm and the Modulo 11 algorithm to identification numbers.
+
+### Validate ISIN with LuhnDotNet and AlphaNumericToNumeric
+
+The `LuhnDotNet` library can be used in combination with the `AlphaNumericToNumeric` method to validate an International Securities Identification Number (ISIN). An ISIN uniquely identifies a security, such as stocks, bonds or derivatives. It is a 12-character alphanumeric code.
+
+The `AlphaNumericToNumeric` method is used to convert the alphanumeric ISIN to a numeric string, where each letter in the input string is replaced by its decimal ASCII value minus 55. This numeric string can then be validated using the `IsValidLuhnNumber` method.
+
+Here is an example of how to use these methods to validate an ISIN:
+
+```csharp
+using System;
+using LuhnDotNet;
+using LuhnDotNet.Algorithm.Luhn;
+using LuhnDotNet.Extensions;
+
+namespace Example13
+{
+    public class Program
+    {
+        public static void Main(string[] args)
+        {
+            string isin = "US0378331005";
+            bool isValid = isin.AlphaNumericToNumeric().IsValidLuhnNumber();
+            Console.WriteLine($"The ISIN {isin} is valid: {isValid}");
+        }
+    }
+}
+```
+
+### Compute ISIN Check Digit with LuhnDotNet and AlphaNumericToNumeric
+
+The `LuhnDotNet` library provides the `ComputeLuhnCheckDigit` method which can be used to compute the check digit of a numeric string according to the Luhn algorithm. When dealing with an International Securities Identification Number (ISIN), which is a 12-character alphanumeric code, we first need to convert the alphanumeric ISIN to a numeric string. This can be achieved using the `AlphaNumericToNumeric` method.
+
+Here is an example of how to compute the check digit of an ISIN:
+
+```csharp
+using System;
+using LuhnDotNet;
+using LuhnDotNet.Algorithm.Luhn;
+using LuhnDotNet.Extensions;
+
+namespace Example14
+{
+    public class Program
+    {
+        public static void Main(string[] args)
+        {
+            string isinWithoutCheckDigit = "US037833100";
+            char checkDigit = isinWithoutCheckDigit.AlphaNumericToNumeric().ComputeLuhnCheckDigit();
+            Console.WriteLine($"The check digit for ISIN {isinWithoutCheckDigit} is: {checkDigit}");
+        }
+    }
+}
+```
+
+### Compute credit card number with LuhnDotNet
+The `LuhnDotNet` library can be used to compute the check digit of a credit card number. The check digit is the last digit of the credit card number, which is used to validate the number according to the Luhn algorithm.
+
+```csharp
+using System;
+using LuhnDotNet;
+using LuhnDotNet.Algorithm.Luhn;
+using LuhnDotNet.Extensions;
+
+namespace Example15
+{
+    public class Program
+    {
+        public static void Main(string[] args)
+        {
+            string creditCardNumberWithoutCheckDigit = "4417 1234 5678 911".RemoveSeparators();
+            char checkDigit = creditCardNumberWithoutCheckDigit.ComputeLuhnCheckDigit();
+            Console.WriteLine($"The check digit for credit card number {creditCardNumberWithoutCheckDigit} is: {checkDigit}");
+        }
+    }
+}
+```
+
+### Validate credit card number with LuhnDotNet
+The `LuhnDotNet` library can be used to validate a credit card number according to the Luhn algorithm. The `IsValidLuhnNumber` method returns `true` if the credit card number is valid, and `false` otherwise.
+
+```csharp
+using System;
+using LuhnDotNet;
+using LuhnDotNet.Algorithm.Luhn;
+using LuhnDotNet.Extensions;
+
+namespace Example16
+{
+    public class Program
+    {
+        public static void Main(string[] args)
+        {
+            string creditCardNumber = "4417 1234 5678 9113".RemoveSeparators();
+            bool isValid = creditCardNumber.IsValidLuhnNumber();
+            Console.WriteLine($"The credit card number {creditCardNumber} is valid: {isValid}");
+        }
+    }
+}
+```
+
 ### Validate PZN with Modulo 11
 The `LuhnDotNet` library can also be used to validate a Pharmazentralnummer (PZN), which is a unique identifier for pharmaceuticals in Germany. The PZN is a 8-digit number, and the last digit is a check digit calculated using the Modulo 11 algorithm.
 
@@ -350,7 +443,7 @@ using System;
 using LuhnDotNet;
 using LuhnDotNet.Algorithm.Mod11AscendingWeights;
 
-namespace Example13
+namespace Example17
 {
     public class Program
     {
@@ -372,7 +465,7 @@ using System;
 using LuhnDotNet;
 using LuhnDotNet.Algorithm.Mod11AscendingWeights;
     
-namespace Example14
+namespace Example18
 {
     public class Program
     {
@@ -385,6 +478,7 @@ namespace Example14
     }
 }
 ```
+
 ### Compute PZN Check Digit with Modulo 11
 The `LuhnDotNet` library can be used to compute the check digit of a Pharmazentralnummer (PZN) using the Modulo 11 algorithm. The PZN is a unique identifier for pharmaceuticals in Germany and Austria, and the last digit is a check digit calculated using the Modulo 11 algorithm.
 
@@ -397,7 +491,7 @@ using System;
 using LuhnDotNet;
 using LuhnDotNet.Algorithm.Mod11AscendingWeights;
 
-namespace Example15
+namespace Example19
 {
     public class Program
     {
@@ -411,6 +505,7 @@ namespace Example15
     }
 }
 ```
+
 ### Compute PZN Number with Modulo 11
 The `LuhnDotNet` library can be used to compute the complete Pharmazentralnummer (PZN) using the Modulo 11 algorithm. The PZN is a unique identifier for pharmaceuticals in Germany and Austria, and the last digit is a check digit calculated using the Modulo 11 algorithm.
 
@@ -423,7 +518,7 @@ using System;
 using LuhnDotNet;
 using LuhnDotNet.Algorithm.Mod11AscendingWeights;
 
-namespace Example16
+namespace Example20
 {
     public class Program
     {
@@ -437,6 +532,7 @@ namespace Example16
     }
 }
 ```
+
 ### ISBN-10 Check Digit Calculation with Modulo 11
 The `LuhnDotNet` library can be used to compute the check digit of an ISBN-10 number using the Modulo 11 algorithm. The ISBN-10 is a 10-digit number, and the last digit is a check digit calculated using the Modulo 11 algorithm.
 Here is an example of how to compute the check digit of an ISBN-10 number using the `LuhnDotNet` library:
@@ -447,7 +543,7 @@ using LuhnDotNet;
 using LuhnDotNet.Algorithm.Mod11AscendingWeights;
 using LuhnDotNet.Extensions;
 
-namespace Example17
+namespace Example21
 {
     public class Program
     {
@@ -461,6 +557,7 @@ namespace Example17
     }
 }
 ```
+
 ### ISBN-10 Number Calculation with Modulo 11
 The `LuhnDotNet` library can be used to compute the complete ISBN-10 number using the Modulo 11 algorithm. The ISBN-10 is a 10-digit number, and the last digit is a check digit calculated using the Modulo 11 algorithm.
 Here is an example of how to compute the complete ISBN-10 number using the `LuhnDotNet` library:
@@ -471,7 +568,7 @@ using LuhnDotNet;
 using LuhnDotNet.Algorithm.Mod11AscendingWeights;
 using LuhnDotNet.Extensions;
 
-namespace Example18
+namespace Example22
 {
     public class Program
     {
@@ -496,7 +593,7 @@ using LuhnDotNet;
 using LuhnDotNet.Algorithm.Mod11AscendingWeights;
 using LuhnDotNet.Extensions;
 
-namespace Example19
+namespace Example23
 {
     public class Program
     {
@@ -509,6 +606,53 @@ namespace Example19
     }
 }
 ```
+
+## Exceptions
+The methods throw an exception if an argument is not valid. A validation method returns `false` only if the check digit is wrong.
+
+| Argument | Exception |
+|---|---|
+| `null` | `ArgumentNullException` |
+| A number that is empty or consists only of white-space characters | `InvalidCharacterException` |
+| A number or a check digit with a character other than the digits `0` to `9`. The Modulo 11 validation methods also accept the check digit `X` or `x`. | `InvalidCharacterException` |
+| `AlphaNumericToNumeric`: text that is empty or contains a character that is not an ASCII letter or digit | `InvalidCharacterException` |
+| `RemoveSeparators`: text that is empty or consists only of separators and white-space characters | `InvalidCharacterException` |
+| A table that is not valid for the Damm algorithm | `ArgumentException` |
+| An index of an `AntisymmetricQuasiGroup` that is less than 0 or greater than 9 | `ArgumentOutOfRangeException` |
+
+`InvalidCharacterException` derives from `ArgumentException`, like the other exceptions of the table. Its message names the code point and the index of the invalid character, never the number.
+
+The methods ignore white-space characters before and after a number. A white-space character or a separator inside a number is an invalid character. Remove separators with `RemoveSeparators` before you call a method.
+
+The following example catches the exception for a credit card number with spaces:
+
+```csharp
+using System;
+using LuhnDotNet;
+using LuhnDotNet.Algorithm.Luhn;
+
+namespace Example24
+{
+    public class Program
+    {
+        public static void Main(string[] args)
+        {
+            try
+            {
+                var isValid = "4417 1234 5678 9113".IsValidLuhnNumber();
+                Console.WriteLine(isValid);
+            }
+            catch (InvalidCharacterException exception)
+            {
+                //// The message names the space: U+0020 at index 4
+                Console.WriteLine(exception.Message);
+            }
+        }
+    }
+}
+```
+
+The package has `ReadOnlySpan<char>` overloads for .NET 10 and .NET 11. A `ReadOnlySpan<char>` cannot be `null`: a `null` string converts to an empty span. The `ReadOnlySpan<char>` overloads throw an `InvalidCharacterException` for it.
 
 # CLI building instructions
 For the following instructions, please make sure that you are connected to the internet. If necessary, NuGet will try to restore the [xUnit](https://xunit.net/) packages.
