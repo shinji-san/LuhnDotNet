@@ -53,6 +53,13 @@
         <EmbedUntrackedSources>true</EmbedUntrackedSources>
     </PropertyGroup>
 
+    <!-- Declares the net10.0 and net11.0 builds as compatible with trimming and native AOT and
+         switches on the analyzers that check the code for it. The SDK supports the property
+         from net8.0 on, so netstandard2.0, netstandard2.1 and .NET Framework stay without it. -->
+    <PropertyGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">
+        <IsAotCompatible>true</IsAotCompatible>
+    </PropertyGroup>
+
     <ItemGroup>
         <None Include="..\README.md" Pack="true" PackagePath="\"/>
         <None Include="..\images\icon.png" Pack="true" PackagePath=""/>
